@@ -1,0 +1,396 @@
+# My Claude Code setup — design
+
+Owner: Moheb · Written 14 Dec 2026 · Status: **proposal, nothing applied yet**
+
+Docs were checked on 14 Dec 2026. Links are at the end. Items marked *(unverified)* were not confirmed in the docs.
+
+---
+
+## 1. Summary
+
+1. **Rules go in one place:** a global `~/.claude/CLAUDE.md`. Today they are copied into about 15 repo memories.
+2. **The rules that matter are enforced, not just hoped for:**
+   - permission rules and hooks on your Mac;
+   - branch protection on GitHub, the only thing that also stops cloud sessions and people.
+3. **You use 7 commands of your own**: `/shape`, `/design`, `/build`, `/ship`, `/land`, `/fix`, `/incident`. They run Matt Pocock's skills inside, copied as hidden helpers, and live in a private repo `claude-kit` that you can share.
+4. **One session per task.** Worktrees for parallel tasks. Claude Projects later: personal projects first, work repos after the GitHub security review.
+5. **Prefer CLIs with read-only credentials over MCP.** Use MCP only for Jira and Grafana, with read scopes.
+
+---
+
+## 2. Principles
+
+| Need | Tool | Why |
+|---|---|---|
+| Claude should *know* a rule | CLAUDE.md | Loaded every session; cheap |
+| Claude must *never* do something | Permission deny rule, hook, or GitHub setting | Enforced, whatever the model decides |
+| A job you repeat | Skill (manual `/command`) | Same steps every time; costs no context until called |
+| Knowledge about one repo | Repo `CLAUDE.md` | Committed, so your team gets it too |
+| Learnings Claude picks up | Auto memory | Per repo, written by Claude |
+| An ongoing stream of work | Claude Project | Coordinator plus parallel threads |
+
+---
+
+## 3. What goes where
+
+| Place | Contents | Shared with |
+|---|---|---|
+| `~/.claude/CLAUDE.md` | Your personal rules: git, secrets, prod, style, tests, docs (draft in Appendix A) | Only you; every local session |
+| `~/.claude/settings.json` | `attribution: false`, deny/ask rules, hooks, default mode | Only you |
+| `~/.claude/hooks/` | Guard scripts (git, secrets, prod writes) | Only you |
+| `claude-kit` repo (private, GitHub) | Your 7 commands, Matt's copied skills, the source copy of CLAUDE.md, hooks, and `install.sh` (links skills into `~/.claude/skills/`) | You, your other accounts, friends you invite |
+| Repo `CLAUDE.md` | Stack, commands, architecture, repo-specific rules | Your team, through git |
+| Repo `.claude/rules/*.md` | Path rules, e.g. `paths: lib/**` gets the Flutter rules | Your team |
+| Repo `docs/adr/` | ADRs: one decision and why, permanent | Your team |
+| Repo `docs/plans/<feature>/` | Implementation docs per task | Your team |
+| Google Drive "Engineering" | PRDs, cross-repo designs, postmortems, onboarding guide, system map, **access inventory (restricted)** | Company |
+| Jira | Ticket = short summary + acceptance criteria + link to the PRD | Company |
+| Auto memory | Learnings only. **Not rules.** | Only you, per repo |
+| Claude Project instructions | A copy of your core rules (cloud threads don't see `~/.claude/`) | Only you |
+
+**Other documents worth having**, most useful first: the 8 Dec postmortem, an access inventory, a one-page system map, an onboarding guide (2 hires coming), runbooks (deploy, rollback, incident), and an OpenAPI contract between backend and mobile.
+
+---
+
+## 4. Workflows: 7 commands
+
+You use **only your own 7 commands**. Each one runs the right Matt skills inside, plus your steps. It stops whenever a decision is yours, and ends with one line: "Next: `/x` when ready." Everything else is plain chat. Claude loads knowledge skills on its own.
+
+All 7 are **manual only** (`disable-model-invocation: true`): Claude never starts a stage by itself, and they cost no context until called.
+
+| Command | When | What it does inside | Stops for you |
+|---|---|---|---|
+| `/shape` | New idea | Grills you on business choices (Matt `grilling` + `domain-modeling`) → short PRD (Matt `to-spec`, short) → Google Doc (work) or `docs/prd/` (personal) | Every business choice; PRD sign-off |
+| `/design` | PRD frozen | Options + trade-offs + my pick → you choose → ADR in `docs/adr/` → independent plan review (fresh subagent, asks only where it disagrees) → task docs (Matt `to-tickets`, local markdown) in `docs/plans/<feature>/` | Option choice; review questions |
+| `/build <task>` | Starting a task | Implement (Matt `implement`, tests only at agreed seams) → local commits, no attribution → verify against the acceptance criteria (API calls / browser pane or Playwright / iOS simulator; 1–3 screenshots) → review (Matt `code-review` + your checklist: KISS, architecture consistency, framework idioms, no hacks). Fixes obvious issues → report | Decisions found during build or review; final report |
+| `/ship` | You're happy with the report | Push branch → PR (Matt `pr` template, evidence attached) → watches CI and review comments, proposes fixes | Every push / PR (ask rule); each fix |
+| `/land` | After **you** merge | Watches the deploy and health, read-only → saves learnings to auto memory | — |
+| `/fix` | Bug; `/fix hotfix` for prod | Diagnose (Matt `diagnosing-bugs`) → fix → verify → review → report. Hotfix: branch from `main`, PR into `main` | Root cause before fixing; final report |
+| `/incident` | Something wrong in prod | Read-only investigation → timeline file → postmortem draft | Any action beyond reading |
+
+Use Matt's skills directly only for these: `/research` (spike, findings in markdown) and `/handoff` (session too long → fresh session).
+
+Later, when needed: `/jira` (tickets from task docs, only when you say), `/release` (mobile release checklist), `/sweep` (security sweep, separate design).
+
+### 4.1 A normal day
+- **Morning:** the scheduled sweep report is waiting as a markdown file. Read it.
+- **Planning:** a session in the repo → `/shape` with your rough notes → answer the questions → PRD → `/design` → pick an option → task docs. Close the session.
+- **Building:** a new session per task (Worktree toggle on for parallel tasks) → `/build 01` → read the report and screenshots → "change X", or `/ship`.
+- **Later:** CI fails or a reviewer comments → in the same session, "fix the CI failure". You merge on GitHub → `/land`.
+- **Interrupted by a bug:** new session → `/fix`. The feature session stays clean.
+
+### 4.2 Example: auth for a new project
+1. `/shape`: you decide on social login, MFA, session length, recovery. PRD out.
+2. `/design`: for example NestJS JWT + refresh vs Cognito vs Clerk on cost, lock-in and effort → you pick → ADR → plan review → 4–6 task docs.
+3. Per task, in a new session: `/build 01` → `/ship` → you merge → `/land`.
+
+---
+
+## 5. Matt Pocock base: copied, not installed
+
+- **Copy the ~12 Matt skills we use into `claude-kit`.** MIT license, so it's allowed; keep his `LICENSE` notice. Then uninstall the Matt plugin.
+- **Copied skills are hidden helpers** (`user-invocable: false`): your 7 commands call them, and your `/` menu shows only yours. Plugin skills can't be hidden from the menu, which is why we copy instead of install.
+- **Your overrides go straight into the copies:**
+  - short specs, no exhaustive user-story lists;
+  - TDD only at agreed seams where tests protect real logic;
+  - tracker is local markdown; Jira only through `/jira`.
+- **Updates:** none arrive by surprise. About once a quarter, compare https://github.com/mattpocock/skills with your copies and pull what you want.
+
+**Skills to copy:** grilling, domain-modeling, to-spec, to-tickets, implement, tdd, code-review, pr, diagnosing-bugs, research, handoff, codebase-design, improve-codebase-architecture.
+Only `research` and `handoff` stay visible in the menu.
+
+**Also turn off superpowers.** It overlaps Matt, fires on its own, and its "finish branch" step offers to **merge locally**.
+
+### 5.1 `claude-kit` layout and naming
+```
+claude-kit/                  (private GitHub repo)
+  CLAUDE.md                  → copied to ~/.claude/CLAUDE.md
+  skills/
+    shape/ design/ build/ ship/ land/ fix/ incident/    (your 7, visible)
+    vendor-mattpocock/…      (copied helpers, hidden, with his LICENSE)
+  hooks/                     → linked into ~/.claude/hooks/
+  settings.snippet.json      (deny/ask rules, hooks, attribution)
+  install.sh                 (links skills + hooks, copies CLAUDE.md; prints the settings to merge)
+  README.md
+```
+- **Personal skills (linked into `~/.claude/skills/`)** give short names like `/shape`. As a plugin, every name would carry a prefix (`/kit:shape`).
+- **Another account or a friend:** clone the repo and run `install.sh`.
+- **Rule:** the repo holds no secrets.
+
+---
+
+## 6. Enforcement: permissions, hooks, GitHub
+
+### 6.1 Permission rules (`~/.claude/settings.json`)
+Rules are checked in this order: **deny → ask → allow**, and the first match wins. Deny and ask rules hold in every mode, including auto. Draft in Appendix B.
+
+| Rule | What it covers |
+|---|---|
+| **Deny** | Secrets: `.env*` (except `.env.example`), `*.pem`, `*.p8`, `*.p12`, `*.key`, `~/.ssh/**`, `~/.aws/credentials`, `~/Documents/kiroDev/keys/**` |
+| **Deny** | Merging: `gh pr merge`, `git push` to `main`/`master`, force push |
+| **Deny** | Prod writes: `vercel deploy/promote/rollback/env add/rm`, `wrangler deploy/delete`, `gh secret`, `gh repo edit`, write calls through `gh api` |
+| **Ask** | `git push`, `gh pr create`. That ask is your per-action OK, and the app enforces it |
+| **Allow** | Read-only commands (git status/diff/log, `gh pr view/checks`, tests, lint, build) to cut prompts. Run `/fewer-permission-prompts` once to find them |
+
+**Known gap:** a Read deny rule also covers `cat`, `head` and `sed` on that file, but not `grep -r` or a script that opens the file. The secrets hook (6.2) catches the common cases. The real fix is the sandbox (6.4).
+
+### 6.2 Hooks (`~/.claude/hooks/`, PreToolUse on Bash)
+1. **git-guard:** blocks `gh pr merge`, `git merge` into main, pushes to main, `--force`, `reset --hard`, `clean -f`, `branch -D`. Based on Matt's `git-guardrails` script, which blocks every push; we change it so pushes go through the "ask" rule instead.
+2. **commit-msg-guard:** blocks `git commit` when the message contains `Co-Authored-By: Claude`, `Generated with Claude` or `anthropic`. The desktop app injects attribution instructions (seen in this session), so this is belt and braces on top of `attribution: false`.
+3. **secrets-guard:** blocks Bash commands that mention `.env`, `/keys/`, `.pem`, `credentials`, or `printenv`/`env` dumps.
+4. **prod-guard:** blocks write verbs for `aws`, `vercel`, `wrangler` and `gh api -X POST/PUT/PATCH/DELETE`. The read-only credentials in section 10 are the real control; this is the second layer.
+
+Claude can't edit `~/.claude/` without a prompt: it's a protected path, and allow rules don't pre-approve it.
+
+### 6.3 GitHub (you do this in GitHub, not Claude)
+- **Branch protection / rulesets on `main`** for every active repo: PR required, 1 approval from you (CODEOWNERS), no force push, no deletion.
+- This is the only control that also covers **cloud sessions, Project threads (no hooks there), and people.**
+- Later, with the security work: signed commits.
+
+### 6.4 Permission mode
+- **Default for local dev sessions: auto mode.** A classifier approves safe actions; your deny and ask rules still apply.
+- **Never use `bypassPermissions`.**
+- **Sandbox (`/sandbox`):** limits Bash writes and network at the OS level. A learning item to try on one repo. The docs say it is not a security boundary.
+
+---
+
+## 7. Sessions in the desktop app
+
+- **One session per task.** Not one long session for incident, planning and debugging together. Use `/handoff` when a session gets long.
+- **Worktree toggle** for parallel tasks in one repo. Each gets its own branch and folder under `.claude/worktrees/`.
+- **`/btw` side chat** (Cmd+;) for a quick question that shouldn't pollute the task.
+- **Side sessions:** Claude can start, message and read other local sessions. Use this for spin-off work ("also fix X") so the main task stays clean.
+- **Incident and planning notes** become files (section 3), not chat.
+
+---
+
+## 8. Memory
+
+| | Auto memory | Claude Project memory | claude-mem plugin |
+|---|---|---|---|
+| Where | Your Mac, per repo | Anthropic cloud, per Project | Your Mac, local database + worker |
+| Written by | Claude | Claude (threads) | Automatically, every session |
+| Use for | Learnings about one repo | Learnings about one product | — |
+| Verdict | Keep, but **no rules in it** | Use with Projects | **Turn off.** Overlaps auto memory and records everything sessions see, incident and prod details included |
+
+**Cleanup:** delete the copied rule files ("never-commit", "no-claude-attribution", "no-ai-ish-comments", "kiss", "no-tests") from the repo memories once global CLAUDE.md is live. Also delete the stale ones ("no simulator runs", "never commit").
+
+---
+
+## 9. Plugins: cleanup
+
+19 are on in every session today. Each removal is a separate OK.
+
+| Plugin | Proposal | Why |
+|---|---|---|
+| mattpocock-skills | **Uninstall after copying** into claude-kit | Its ~25 commands would clutter your menu |
+| code-review, security-guidance, typescript-lsp | Keep | Useful, light |
+| feature-dev | Keep for now | Its architecture step can inspire `/design`; remove later |
+| context7 | Keep **one** docs tool | You have the context7 plugin, the ctx7 CLI rule and the `find-docs` skill — three for one job |
+| vercel, figma, medusa-dev | **Enable per repo** only where used | Heavy context in unrelated sessions |
+| superpowers | Off | Conflicts with Matt; offers local merge |
+| claude-mem | Off | Section 8 |
+| codex | Off unless you want it | **Sends your code to OpenAI** for second opinions. A security decision |
+| marketing, design, design-research, example-skills, ui-ux-pro-max, andrej-karpathy-skills, warp | Off | Unused, or covered by CLAUDE.md |
+
+Also on claude.ai: the **Upwork connector** is connected in your sessions and has write tools (send messages, proposals). Disconnect it if you don't need it.
+
+---
+
+## 10. CLIs and MCP
+
+Use a CLI with read-only credentials where one exists: it costs little context, and the provider enforces it. Use MCP only for SaaS data that has no good CLI.
+
+| System | Use | Read-only how | Setup cost |
+|---|---|---|---|
+| GitHub | `gh` CLI | Deny rules + hooks (your `gh` login has full rights). Optional: GitHub MCP with `X-MCP-Readonly: true` | Free |
+| AWS | `aws` CLI, read-only profile | IAM: `ViewOnlyAccess` or `SecurityAudit` (`ReadOnlyAccess` can read S3 data) | Free |
+| Vercel | `vercel` CLI | No read-only token or MCP mode exists → deny rules + hook | Free |
+| Cloudflare | `wrangler` / API | API token with read scopes only | Free |
+| Jira | Atlassian Rovo MCP | Grant only read + search scopes | Free |
+| Grafana | `mcp-grafana` | `--disable-write` + Viewer service account | Free |
+
+MCP tools load on demand (tool search), so idle servers cost little context. You type every credential yourself; Claude never sees the values.
+
+---
+
+## 11. Scheduled tasks
+
+| | Desktop (local) | Cloud (`/schedule`) |
+|---|---|---|
+| Runs on | Your Mac; app open and Mac awake | Anthropic cloud; Mac can be off |
+| Credentials | Your local read-only CLI logins | Stored with the cloud task → **credentials in the cloud** |
+| Min interval | Hourly in the form | 1 hour |
+| Status | Available | Research preview |
+
+**Proposal:** the morning security sweep runs as a **Desktop local task**: read-only, with your local credentials, writing a markdown report. It's designed separately in the security work. It costs plan usage per run *(exact accounting unverified)*.
+
+---
+
+## 12. Subagents and workflows
+
+| Feature | Use when | Cost |
+|---|---|---|
+| Subagent | Fresh eyes (plan review in `/design`, two-axis review in `/build`), noisy searches | Same usage limits; extra tokens per agent |
+| Agent teams | Skip | Experimental; "significantly more tokens" |
+| Workflows / ultracode | Codebase-wide sweeps, big migrations, only when you ask | Burns usage limits fast |
+
+---
+
+## 13. Claude Projects
+
+- **What it is:** a coordinator chat that starts parallel threads, each with its own context. Threads can ask you questions ("Waiting on you"). Instructions go up to 16k characters, plus project memory.
+- **Cost:** no extra charge; it uses plan usage.
+- **Availability:** waitlist on Max.
+- **Limits that touch your rules:**
+  - cloud threads don't get `~/.claude/` (rules, skills);
+  - **repo hooks and settings don't run in Project threads**;
+  - it needs the **Claude GitHub App on every repo** it clones;
+  - local threads need Remote Control turned on for that folder.
+- **Proposal:**
+  1. Join the waitlist.
+  2. First project: one personal product (e.g. Fundship). Paste the core rules into the project instructions.
+  3. Work projects (Kiro Travel, AinPark, CTO-Security) only after branch protection is on and you've reviewed the GitHub App permissions.
+
+---
+
+## 14. Plans (prices from claude.com, 14 Dec 2026)
+
+| Plan | Price / month | Notes |
+|---|---|---|
+| Pro | $20 | What your developers have |
+| **Max** | $100 | 5× Pro. What you have |
+| Ultra | $200 | Former Max 20×; 10× Pro weekly, no 5-hour limit (verified accounts) |
+| Team Standard seat | $25 ($20/yr) | Claude Code included; 1.25× Pro |
+| Team Premium seat | $125 ($100/yr) | 6.25× Pro |
+
+What matters for you:
+- **Data:** on Pro, Max and Ultra, check that "help improve Claude" (training) is **off**. With it off, retention is 30 days; with it on, up to 5 years. Team uses commercial terms: no training.
+- **Team adds:** managed settings (push your deny rules to everyone), usage analytics, and an Owner switch for Projects.
+- **Your choice:** you said this is personal, not a company asset. You can hold a personal Max and a Team seat on different emails. **No decision needed now.**
+
+---
+
+## 15. Setup order
+
+Each step is one change, done only after your OK.
+
+| # | Step | Who | Cost |
+|---|---|---|---|
+| 1 | `attribution: false` in `~/.claude/settings.json` | Claude, after your OK | Free |
+| 2 | Write global `~/.claude/CLAUDE.md` (Appendix A) | Claude, after your OK | Free; ~1–2k tokens per session |
+| 3 | Deny/ask/allow rules (Appendix B) | Claude, after your OK | Free |
+| 4 | Hooks: git-guard, commit-msg-guard, secrets-guard, prod-guard | Claude, after your OK | Free; a few ms per Bash call |
+| 5 | Branch protection on `main` (start with backend, mobile, ainpark) | **You**, in GitHub | Free |
+| 6 | Plugin cleanup, one by one | Claude, after each OK | Free; less context |
+| 7 | Create the private `claude-kit` repo; copy Matt's skills (hidden, with his LICENSE); write `install.sh`. Claude writes the files locally; you commit and push | You + Claude | Free |
+| 8 | Write the 7 commands one by one, starting with `/build`, then `/ship`, `/fix`, `/shape`, `/design`, `/land`, `/incident`. Try each on a real task before the next | Claude, one at a time | Free; `/design` and `/build` use subagents → more usage |
+| 9 | Run `install.sh`, then uninstall the Matt plugin | Claude, after your OK | Free |
+| 10 | Repo CLAUDE.md for the main repos | Claude drafts; you commit via PR | Free |
+| 11 | Memory cleanup in repo memories | Claude, after your OK | Free |
+| 12 | Read-only credentials: AWS profile, Cloudflare token, Jira MCP, Grafana MCP | **You** create them | Free |
+| 13 | Morning sweep scheduled task | Separate design | Plan usage |
+| 14 | Claude Projects: waitlist, personal project first | You | Plan usage |
+| 15 | Plan decision (Max / Ultra / Team) | **You** | $ |
+
+---
+
+## 16. Features that could break your rules
+
+| Feature | Risk | Mitigation |
+|---|---|---|
+| Desktop app | Injects "add Co-Authored-By" instructions | `attribution: false` + rule + commit hook |
+| superpowers | Offers to merge locally | Turn off; git-guard |
+| Matt `implement` (copied) | Commits by itself | Allowed now; message hook |
+| Copied Matt skills | Upstream fixes don't arrive on their own | Compare with his repo about once a quarter |
+| Project threads / cloud | No hooks, no `~/.claude` rules | Branch protection; rules in project instructions |
+| Claude GitHub App | Write access to the org | Only after review; personal repos first |
+| Vercel MCP | No read-only mode | Use the CLI + deny rules |
+| codex plugin | Code goes to OpenAI | Off unless you choose it |
+| claude-mem | Records everything, incident details included | Off |
+| Auto mode | Classifier decides | Deny and ask rules still win |
+
+---
+
+## 17. Open decisions (yours)
+
+1. codex plugin: keep or remove?
+2. Ultra vs Max: only if you hit limits.
+3. Team plan for the company: later, separate decision.
+4. Sandbox: try it on one repo?
+
+---
+
+## Appendix A — draft global `~/.claude/CLAUDE.md`
+
+```markdown
+# Moheb — global rules
+
+## Git
+- Commit locally on feature branches with my git identity. Short conventional messages (feat:, fix:, chore:, docs:, test:, refactor:).
+- Never push or open a PR without my OK for that one action.
+- NEVER merge a PR. Never merge into main. Only I merge.
+- Never add Claude attribution (no Co-Authored-By, no "Generated with").
+- Hotfixes branch from main and PR into main.
+
+## Security
+- Never read, print or use secret values (.env, keys, tokens, passwords). I type secrets myself.
+- Production (AWS, Vercel, Cloudflare, GitHub settings, Jira) is read-only unless I approve one specific action.
+- Never write to Jira unless I ask.
+
+## How I work
+- Plain, short English. To the point.
+- Give options with trade-offs and your pick; I decide business and cost choices.
+- Ask me immediately when something needs my decision; fix obvious issues and tell me at the end.
+- Important information goes in markdown files, not only chat.
+
+## Code
+- KISS. Follow the framework's own idioms and industry standards; no hacky workarounds.
+- Keep architecture consistent with the existing code.
+- No narration or AI-ish comments.
+- Verify every change by running it. Write tests only where they protect real logic, at agreed seams. Repo rules can override.
+- Specs and PRDs: short. No exhaustive user-story lists.
+
+## Docs
+- PRDs and cross-repo designs: Google Drive (work) or docs/prd (personal).
+- ADRs: docs/adr/. Task plans: docs/plans/<feature>/.
+- Task tracking: local markdown in docs/plans/. Jira only when I ask.
+```
+
+## Appendix B — draft permission rules (to be checked against the docs at step 3)
+
+```json
+{
+  "attribution": false,
+  "permissions": {
+    "deny": [
+      "Read(//**/.env)", "Read(//**/.env.*)", "Read(!//**/.env.example)",
+      "Read(//**/*.pem)", "Read(//**/*.p8)", "Read(//**/*.p12)", "Read(//**/*.key)",
+      "Read(~/.ssh/**)", "Read(~/.aws/credentials)", "Read(~/Documents/kiroDev/keys/**)",
+      "Bash(gh pr merge *)", "Bash(git push --force *)", "Bash(git push * main)", "Bash(git push * master)",
+      "Bash(vercel deploy *)", "Bash(vercel promote *)", "Bash(vercel rollback *)", "Bash(vercel env *)",
+      "Bash(wrangler deploy *)", "Bash(wrangler delete *)", "Bash(gh secret *)", "Bash(gh repo edit *)"
+    ],
+    "ask": ["Bash(git push *)", "Bash(gh pr create *)"]
+  }
+}
+```
+
+---
+
+## Doc links
+- Projects: https://code.claude.com/docs/en/claude-projects.md
+- CLAUDE.md, rules, auto memory: https://code.claude.com/docs/en/memory.md
+- Settings (attribution): https://code.claude.com/docs/en/settings-reference.md#attribution
+- Skills: https://code.claude.com/docs/en/skills.md
+- Hooks: https://code.claude.com/docs/en/hooks.md · guide: https://code.claude.com/docs/en/hooks-guide.md
+- Permissions: https://code.claude.com/docs/en/permissions.md · modes: https://code.claude.com/docs/en/permission-modes.md · sandbox: https://code.claude.com/docs/en/sandboxing.md
+- Plugins and marketplaces: https://code.claude.com/docs/en/plugins/install.md · https://code.claude.com/docs/en/plugins/marketplace-reference.md
+- Cloud sessions: https://code.claude.com/docs/en/claude-code-on-the-web.md · https://code.claude.com/docs/en/cloud-environments.md
+- Desktop app: https://code.claude.com/docs/en/desktop.md · iOS simulator: https://code.claude.com/docs/en/desktop-ios-simulator.md
+- Scheduled tasks: https://code.claude.com/docs/en/desktop-scheduled-tasks.md · https://code.claude.com/docs/en/routines.md
+- Subagents: https://code.claude.com/docs/en/sub-agents.md · workflows: https://code.claude.com/docs/en/workflows.md
+- MCP: https://code.claude.com/docs/en/mcp
+- Plans: https://claude.com/pricing · Team: https://support.claude.com/en/articles/9266767-what-is-the-team-plan · data: https://code.claude.com/docs/en/data-usage
+- Matt Pocock skills: https://github.com/mattpocock/skills
+- GitHub MCP read-only: https://github.com/github/github-mcp-server · Grafana: https://github.com/grafana/mcp-grafana · Atlassian: https://support.atlassian.com/atlassian-rovo-mcp-server/docs/supported-tools/
