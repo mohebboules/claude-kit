@@ -1,29 +1,19 @@
 #!/usr/bin/env bash
-# Blocks merges, risky pushes and destructive local git commands.
-. "$(dirname "$(readlink -f "$0")")/lib.sh"
+# Small git guard for the few things permission rules can't express.
+# Not a security boundary: GitHub branch protection is the real control for merges into main.
+input=$(cat)
+cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // ""')
+cwd=$(printf '%s' "$input" | jq -r '.cwd // "."')
 
-seg_matches '^gh pr merge(\s|$)' && block "only Moheb merges PRs"
-seg_matches '^gh api .*pulls/[0-9]+/merge' && block "only Moheb merges PRs"
-seg_matches '^git merge(\s|$)' && block "only Moheb merges"
+deny() { echo "Blocked by git-guard: $1. Give Moheb the exact command instead." >&2; exit 2; }
+has() { printf '%s' "$cmd" | grep -Eq -- "$1"; }
 
-if seg_matches '^git push(\s|$)'; then
-  seg_matches '^git push.*(\s-f(\s|$)|\s--force|\s\+[^[:space:]]+|\s--mirror|\s--delete|\s-d(\s|$)|\s:[^[:space:]]+)' \
-    && block "no force push, mirror or remote delete"
-  seg_matches '^git push.*[[:space:]:/](main|master)(\s|$)' && block "no pushing to main/master"
-  # If the push may run in another directory (cd, -C, --git-dir), we can't know its branch.
-  printf '%s' "$CMD" | grep -Eq -- '(^|[;&|[:space:]({])(cd|pushd|popd)([[:space:]]|$)|GIT_DIR=|GIT_WORK_TREE=|env[[:space:]].*(-C|--chdir)|git[[:space:]].*(-C|--git-dir|--work-tree)[[:space:]=]' \
-    && block "push runs in another directory; run it from the repo itself"
-  branch=$(git -C "${CWD:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
-  case "$branch" in
-    main|master) block "current branch is $branch; push only feature branches" ;;
-  esac
+if has '(^|[;&|[:space:]])git[[:space:]]+push([[:space:]]|$)'; then
+  branch=$(git -C "$cwd" rev-parse --abbrev-ref HEAD 2>/dev/null)
+  case "$branch" in main|master) deny "current branch is $branch; push only feature branches" ;; esac
 fi
-
-seg_matches '^git (commit|push|merge|rebase)(\s.*)?\s--no-verify' && block "don't skip git hooks"
-seg_matches '^git reset(\s.*)?\s--hard' && block "git reset --hard loses work"
-seg_matches '^git clean(\s.*)?\s-[a-zA-Z]*f' && block "git clean -f deletes files"
-seg_matches '^git branch(\s.*)?\s(-D|--delete\s+--force|--force\s+--delete)' && block "no force branch delete"
-seg_matches '^git (checkout|restore)(\s+--)?(\s+\S+)*\s+\.$' && block "this discards all local changes"
-seg_matches '^git (filter-branch|filter-repo|update-ref)(\s|$)' && block "history rewrite"
-
+has 'git[[:space:]]+reset[[:space:]](.*[[:space:]])?--hard' && deny "git reset --hard loses work"
+has 'git[[:space:]]+clean[[:space:]]+-[a-zA-Z]*f' && deny "git clean -f deletes files"
+has 'git[[:space:]]+branch[[:space:]](.*[[:space:]])?-D' && deny "no force branch delete"
+has 'git[[:space:]].*--no-verify' && deny "don't skip git hooks"
 exit 0

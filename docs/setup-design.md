@@ -132,13 +132,20 @@ Rules are checked in this order: **deny → ask → allow**, and the first match
 | **Ask** | `git push`, `gh pr create`. That ask is your per-action OK, and the app enforces it |
 | **Allow** | Read-only commands (git status/diff/log, `gh pr view/checks`, tests, lint, build) to cut prompts. Run `/fewer-permission-prompts` once to find them |
 
-**Known gap:** a Read deny rule also covers `cat`, `head` and `sed` on that file, but not `grep -r` or a script that opens the file. The secrets hook (6.2) catches the common cases. The real fix is the sandbox (6.4).
+**Known gap:** a Read deny rule also covers `cat`, `head` and `sed` on that file, but not `grep -r` or a script that opens the file. The real fix is the sandbox (6.4).
 
-### 6.2 Hooks (`~/.claude/hooks/`, PreToolUse on Bash)
-1. **git-guard:** blocks `gh pr merge`, `git merge` into main, pushes to main, `--force`, `reset --hard`, `clean -f`, `branch -D`. Based on Matt's `git-guardrails` script, which blocks every push; we change it so pushes go through the "ask" rule instead.
-2. **commit-msg-guard:** blocks `git commit` when the message contains `Co-Authored-By: Claude`, `Generated with Claude` or `anthropic`. The desktop app injects attribution instructions (seen in this session), so this is belt and braces on top of `attribution: false`.
-3. **secrets-guard:** blocks Bash commands that mention `.env`, `/keys/`, `.pem`, `credentials`, or `printenv`/`env` dumps.
-4. **prod-guard:** blocks write verbs for `aws`, `vercel`, `wrangler` and `gh api -X POST/PUT/PATCH/DELETE`. The read-only credentials in section 10 are the real control; this is the second layer.
+### 6.2 Hooks: KISS (decided 14 Dec)
+**Rule: hooks only for the few things nothing else can express. Never as a security boundary.**
+Pattern matching can't fully parse shell. Four rounds of security review proved it: each round found another way to hide a command.
+
+| Hook | Status | Replaced by |
+|---|---|---|
+| **git-guard** (~20 lines) | **Keep** | — blocks a push while on `main`/`master`, `reset --hard`, `clean -f`, `branch -D`, `--no-verify` |
+| commit-msg-guard | Remove soon | `attribution: false` + global rule |
+| secrets-guard | Temporary; remove once the sandbox is on | Sandbox (OS-level file read limits) |
+| prod-guard | Temporary; remove once read-only credentials are in place | Read-only AWS role, Cloudflare token, Jira scopes |
+
+The three temporary hooks still need `hooks/lib.sh`; delete it with them.
 
 Claude can't edit `~/.claude/` without a prompt: it's a protected path, and allow rules don't pre-approve it.
 
@@ -150,7 +157,7 @@ Claude can't edit `~/.claude/` without a prompt: it's a protected path, and allo
 ### 6.4 Permission mode
 - **Default for local dev sessions: auto mode.** A classifier approves safe actions; your deny and ask rules still apply.
 - **Never use `bypassPermissions`.**
-- **Sandbox (`/sandbox`):** limits Bash writes and network at the OS level. A learning item to try on one repo. The docs say it is not a security boundary.
+- **Sandbox (`/sandbox`):** limits Bash file access and network at the OS level. **Decided: set it up** (step 5b); check its docs first, then try it on one repo. The docs say it is not a full security boundary, but unlike hooks it doesn't depend on how a command is written.
 
 ---
 
@@ -280,15 +287,16 @@ Each step is one change, done only after your OK.
 | 1 | `attribution: false` in `~/.claude/settings.json` | Claude, after your OK | Free |
 | 2 | Write global `~/.claude/CLAUDE.md` (Appendix A) | Claude, after your OK | Free; ~1–2k tokens per session |
 | 3 | Deny/ask/allow rules (Appendix B) | Claude, after your OK | Free |
-| 4 | Hooks: git-guard, commit-msg-guard, secrets-guard, prod-guard | Claude, after your OK | Free; a few ms per Bash call |
+| 4 | Hooks: one small git-guard; three temporary guards (6.2) ✅ | Claude, after your OK | Free; a few ms per Bash call |
 | 5 | Branch protection on `main` (start with backend, mobile, ainpark) | **You**, in GitHub | Free |
+| 5b | Sandbox: check docs, try on one repo, then remove secrets-guard | Claude, after your OK | Free |
 | 6 | Plugin cleanup, one by one | Claude, after each OK | Free; less context |
 | 7 | Create the private `claude-kit` repo; copy Matt's skills (hidden, with his LICENSE); write `install.sh`. Claude writes the files locally; you commit and push | You + Claude | Free |
 | 8 | Write the 7 commands one by one, starting with `/build`, then `/ship`, `/fix`, `/shape`, `/design`, `/land`, `/incident`. Try each on a real task before the next | Claude, one at a time | Free; `/design` and `/build` use subagents → more usage |
 | 9 | Run `install.sh`, then uninstall the Matt plugin | Claude, after your OK | Free |
 | 10 | Repo CLAUDE.md for the main repos | Claude drafts; you commit via PR | Free |
 | 11 | Memory cleanup in repo memories | Claude, after your OK | Free |
-| 12 | Read-only credentials: AWS profile, Cloudflare token, Jira MCP, Grafana MCP | **You** create them | Free |
+| 12 | Read-only credentials: AWS profile, Cloudflare token, Jira MCP, Grafana MCP; then remove prod-guard | **You** create them | Free |
 | 13 | Morning sweep scheduled task | Separate design | Plan usage |
 | 14 | Claude Projects: waitlist, personal project first | You | Plan usage |
 | 15 | Plan decision (Max / Ultra / Team) | **You** | $ |
@@ -299,9 +307,9 @@ Each step is one change, done only after your OK.
 
 | Feature | Risk | Mitigation |
 |---|---|---|
-| Desktop app | Injects "add Co-Authored-By" instructions | `attribution: false` + rule + commit hook |
+| Desktop app | Injects "add Co-Authored-By" instructions | `attribution: false` (confirmed: the app switched its instruction) + global rule |
 | superpowers | Offers to merge locally | Turn off; git-guard |
-| Matt `implement` (copied) | Commits by itself | Allowed now; message hook |
+| Matt `implement` (copied) | Commits by itself | Allowed now; attribution off |
 | Copied Matt skills | Upstream fixes don't arrive on their own | Compare with his repo about once a quarter |
 | Project threads / cloud | No hooks, no `~/.claude` rules | Branch protection; rules in project instructions |
 | Claude GitHub App | Write access to the org | Only after review; personal repos first |
@@ -317,7 +325,7 @@ Each step is one change, done only after your OK.
 1. codex plugin: keep or remove?
 2. Ultra vs Max: only if you hit limits.
 3. Team plan for the company: later, separate decision.
-4. Sandbox: try it on one repo?
+4. ~~Sandbox~~: decided 14 Dec, set it up (step 5b).
 
 ---
 

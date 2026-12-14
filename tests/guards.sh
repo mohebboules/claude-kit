@@ -20,37 +20,23 @@ while IFS='|' read -r guard expect branch cmd; do
   [ "$code" -ne 0 ] && [ "$code" -ne 2 ] && got="error($code)"
   if [ "$got" != "$expect" ]; then fail=$((fail+1)); echo "FAIL $guard: expected $expect, got $got: $cmd"; fi
 done <<'CASES'
-# git-guard
-git-guard|block|feat|gh pr merge 12 --squash
-git-guard|block|feat|gh api -X PUT repos/o/r/pulls/12/merge
-git-guard|block|feat|git merge main
-git-guard|block|feat|git -C /tmp/x merge main
-git-guard|block|feat|git push --force origin feat/x
-git-guard|block|feat|git push origin +feat/x
-git-guard|block|feat|git push -f
-git-guard|block|feat|git push origin main
-git-guard|block|feat|git push origin HEAD:main
-git-guard|block|feat|git -c core.x=y push origin master
+# git-guard (small; merges and pushes to main are covered by deny rules and branch protection)
 git-guard|block|main|git push
 git-guard|block|main|git push -u origin feat/x
 git-guard|pass|feat|git push -u origin feat/x
 git-guard|pass|feat|git status && git log --oneline -5
-git-guard|block|feat|git commit -m "fix: x" --no-verify
 git-guard|block|feat|git reset --hard HEAD~1
 git-guard|pass|feat|git reset --soft HEAD~1
 git-guard|block|feat|git clean -fd
 git-guard|block|feat|git branch -D old
-git-guard|pass|feat|git branch -d merged-branch
-git-guard|block|feat|git checkout -- .
-git-guard|block|feat|git restore .
-git-guard|pass|feat|git restore src/a.ts
-git-guard|pass|feat|git checkout -b feat/new
-# commit-msg-guard
+git-guard|pass|feat|git branch -d merged
+git-guard|block|feat|git commit -m "fix: x" --no-verify
+# commit-msg-guard (temporary)
 commit-msg-guard|block|feat|git commit -m "feat: x" -m "Co-Authored-By: Claude Opus <noreply@anthropic.com>"
 commit-msg-guard|block|feat|gh pr create --title x --body "Generated with [Claude Code](https://claude.com/claude-code)"
 commit-msg-guard|pass|feat|git commit -m "feat: add claude-kit hooks"
 commit-msg-guard|pass|feat|git log --grep Co-Authored-By
-# secrets-guard
+# secrets-guard (temporary: remove once the sandbox is on)
 secrets-guard|block|feat|cat .env
 secrets-guard|block|feat|grep -r KEY .env.local
 secrets-guard|block|feat|cp .env.example .env
@@ -71,7 +57,7 @@ secrets-guard|block|feat|aws secretsmanager get-secret-value --secret-id prod/db
 secrets-guard|block|feat|aws ssm get-parameter --name /prod/db --with-decryption
 secrets-guard|block|feat|security find-generic-password -s x -w
 secrets-guard|pass|feat|pnpm test
-# prod-guard
+# prod-guard (temporary: remove once read-only credentials are in place)
 prod-guard|block|feat|vercel
 prod-guard|block|feat|vercel --yes
 prod-guard|block|feat|npx vercel --prod
@@ -108,9 +94,6 @@ prod-guard|block|feat|/usr/local/bin/vercel --prod
 prod-guard|block|feat|env -i vercel --prod
 prod-guard|block|feat|nohup vercel deploy
 prod-guard|block|feat|time npx wrangler deploy
-git-guard|block|feat|bash -c "git push origin main"
-git-guard|block|feat|sh -c 'gh pr merge 3'
-git-guard|block|feat|eval "git merge main"
 secrets-guard|block|feat|cat .en?
 secrets-guard|block|feat|cat .e*
 secrets-guard|block|feat|cat .[e]nv
@@ -127,11 +110,6 @@ prod-guard|pass|feat|gh api graphql -f query="query { viewer { login } }"
 prod-guard|block|feat|timeout 30 vercel --prod
 prod-guard|block|feat|sudo -u deploy vercel deploy
 prod-guard|block|feat|"vercel" deploy
-git-guard|block|main|cd ../other && git push
-git-guard|block|feat|git -C ../other push
-git-guard|block|feat|git push origin :feat/old
-git-guard|block|feat|git --git-dir ../x/.git merge main
-git-guard|block|feat|{ git merge main; }
 secrets-guard|block|feat|cat ".e""nv"
 secrets-guard|block|feat|cat .e\nv
 secrets-guard|block|feat|cat .{e,}nv
@@ -145,8 +123,6 @@ secrets-guard|block|feat|cat .e{n,}v
 secrets-guard|block|feat|cat x.{pem,key}
 secrets-guard|block|feat|cat $'\e'
 secrets-guard|pass|feat|jq '{a: .x, b: .y}' data.json
-git-guard|block|main|pushd ../other && git push
-git-guard|block|feat|GIT_DIR=../x/.git git push
 CASES
 
 echo "$((n-fail))/$n passed"
