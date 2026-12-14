@@ -119,6 +119,24 @@ secrets-guard|pass|feat|git add .
 prod-guard|block|feat|gh api repos/o/r/issues -ftitle=x
 prod-guard|block|feat|gh api graphql -F query=@q.graphql
 prod-guard|block|feat|gh api graphql --input body.json
+# round 3 (security review)
+prod-guard|block|feat|gh api -X GET repos/o/r; gh api repos/o/r/issues -f title=x
+prod-guard|block|feat|gh api graphql -f query="mut""ation { x }"
+prod-guard|block|feat|gh api graphql -F q=1
+prod-guard|pass|feat|gh api graphql -f query="query { viewer { login } }"
+prod-guard|block|feat|timeout 30 vercel --prod
+prod-guard|block|feat|sudo -u deploy vercel deploy
+prod-guard|block|feat|"vercel" deploy
+git-guard|block|main|cd ../other && git push
+git-guard|block|feat|git -C ../other push
+git-guard|block|feat|git push origin :feat/old
+git-guard|block|feat|git --git-dir ../x/.git merge main
+git-guard|block|feat|{ git merge main; }
+secrets-guard|block|feat|cat ".e""nv"
+secrets-guard|block|feat|cat .e\nv
+secrets-guard|block|feat|cat .{e,}nv
+secrets-guard|block|feat|cat $'\x2eenv'
+secrets-guard|pass|feat|echo '{"a":1}' | jq .a
 CASES
 
 echo "$((n-fail))/$n passed"

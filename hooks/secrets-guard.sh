@@ -3,8 +3,12 @@
 # The Read() deny rules cover Claude's file tools; this covers cat, grep, cp, scripts, etc.
 . "$(dirname "$(readlink -f "$0")")/lib.sh"
 
-# Example env files are fine; remove them before checking.
-clean=$(printf '%s' "$CMD" | sed -E 's/\.env\.(example|sample|template|dist)//g')
+# Obfuscation we can't check reliably: ANSI-C strings with escapes, brace expansion after a dot.
+printf '%s' "$CMD" | grep -Eq -- "\\\$'[^']*\\\\(x|[0-7]|u)" && block "escaped \$'...' string"
+printf '%s' "$CMD" | grep -Eq -- '\.\{' && block "brace expansion may hide a secret file"
+
+# Drop quotes and backslashes (".e""nv", .e\nv), then remove example env files, which are fine.
+clean=$(printf '%s' "$CMD" | tr -d "\"'\\\\" | sed -E 's/\.env\.(example|sample|template|dist)//g')
 
 pre='(^|[[:space:]/"'"'"'=:<>])'
 post='([[:space:]"'"'"'/;|&)<>]|$)'

@@ -21,14 +21,21 @@ seg_matches '^aws(\s.*)?\ss3\s+(cp|mv|rm|sync|rb|mb|presign)(\s|$)' && block "S3
 seg_matches '^aws(\s.*)?\s(lambda\s+invoke|configure\s+set|deploy\s)' && block "AWS write"
 
 # GitHub: API writes, workflow runs, releases, auth and keys.
-if seg_matches '^gh\s+api(\s|$)'; then
-  seg_matches '^gh\s+api\s.*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE|post|put|patch|delete)' && block "GitHub API write"
-  if seg_matches '^gh\s+api\s+graphql'; then
-    printf '%s' "$CMD" | grep -Eq -- 'mutation|--input|=@|\$|`' && block "GitHub GraphQL call may be a mutation"
-  elif ! seg_matches '^gh\s+api\s.*(-X|--method)[[:space:]=]*(GET|get)'; then
-    seg_matches '^gh\s+api\s.*\s(-[fF]|--field|--raw-field|--input)' && block "GitHub API write (fields imply POST)"
+# Checked one command at a time, so a GET in one command can't excuse a write in another.
+check_gh_api() {
+  local s="$1"
+  printf '%s' "$s" | grep -Eq '^gh\s+api(\s|$)' || return 0
+  printf '%s' "$s" | grep -Eq '\s(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE|post|put|patch|delete)' && block "GitHub API write"
+  if printf '%s' "$s" | grep -Eq '^gh\s+api\s+graphql'; then
+    # Fail closed: allow only an inline query (query=... or query={...}) with no file/stdin input and no mutation.
+    printf '%s' "$s" | grep -Eiq 'mutation|--input|=@|\$' && block "GitHub GraphQL call may be a mutation"
+    printf '%s' "$s" | grep -Eq '\s(-f|-F|--field|--raw-field)\s*query=(query[[:space:]{(]|\{)' || block "GitHub GraphQL call without an inline read query"
+  elif ! printf '%s' "$s" | grep -Eq '\s(-X|--method)[[:space:]=]*(GET|get)'; then
+    printf '%s' "$s" | grep -Eq '\s(-[fF]|--field|--raw-field|--input)' && block "GitHub API write (fields imply POST)"
   fi
-fi
+  return 0
+}
+each_seg check_gh_api
 seg_matches '^gh\s+(workflow\s+(run|enable|disable)|run\s+(rerun|cancel|delete)|release\s+(create|edit|upload|delete))(\s|$)' && block "GitHub write"
 seg_matches '^gh\s+(auth\s+(logout|refresh|setup-git|switch)|ssh-key\s+(add|delete)|gpg-key\s+(add|delete)|repo\s+(archive|rename|deploy-key|create|fork))(\s|$)' && block "GitHub account or repo change"
 

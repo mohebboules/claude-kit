@@ -7,9 +7,12 @@ seg_matches '^gh api .*pulls/[0-9]+/merge' && block "only Moheb merges PRs"
 seg_matches '^git merge(\s|$)' && block "only Moheb merges"
 
 if seg_matches '^git push(\s|$)'; then
-  seg_matches '^git push.*(\s-f(\s|$)|\s--force|\s\+[^[:space:]]+|\s--mirror|\s--delete|\s-d(\s|$))' \
+  seg_matches '^git push.*(\s-f(\s|$)|\s--force|\s\+[^[:space:]]+|\s--mirror|\s--delete|\s-d(\s|$)|\s:[^[:space:]]+)' \
     && block "no force push, mirror or remote delete"
   seg_matches '^git push.*[[:space:]:/](main|master)(\s|$)' && block "no pushing to main/master"
+  # If the push may run in another directory (cd, -C, --git-dir), we can't know its branch.
+  printf '%s' "$CMD" | grep -Eq -- '(^|[;&|[:space:]])cd[[:space:]]|git[[:space:]].*(-C|--git-dir|--work-tree)[[:space:]=]' \
+    && block "push runs in another directory; run it from the repo itself"
   branch=$(git -C "${CWD:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
   case "$branch" in
     main|master) block "current branch is $branch; push only feature branches" ;;
