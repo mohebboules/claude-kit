@@ -4,7 +4,7 @@ These apply in every repo. A repo's own CLAUDE.md can add to them or override th
 
 ## Git
 - Commit locally with my git identity. Short conventional messages: feat:, fix:, chore:, docs:, test:, refactor:.
-- Branches: each repo's CLAUDE.md names its **base branch** (where features start and PRs go) and its **production branch**. If it doesn't, ask me before creating a branch or opening a PR, and suggest the line to add.
+- Branches: the **base branch** (where features start and PRs go) is `dev` when the repo has one, otherwise the production branch (`main` or `master`). Hotfixes are the exception (below). A repo's CLAUDE.md can override this.
 - Features and fixes branch from the latest base branch, and their PRs go back into it. Never commit directly on the base or production branch.
 - Never push or open a PR without my OK for that one action.
 - NEVER merge a PR. Never merge into main. Only I merge.
