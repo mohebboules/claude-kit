@@ -117,6 +117,8 @@ secrets-guard|block|feat|cat .[e]nv
 secrets-guard|pass|feat|find . -name "*.ts"
 secrets-guard|pass|feat|git add .
 prod-guard|block|feat|gh api repos/o/r/issues -ftitle=x
+prod-guard|block|feat|gh api graphql -F query=@q.graphql
+prod-guard|block|feat|gh api graphql --input body.json
 CASES
 
 echo "$((n-fail))/$n passed"

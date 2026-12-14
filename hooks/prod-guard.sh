@@ -24,7 +24,7 @@ seg_matches '^aws(\s.*)?\s(lambda\s+invoke|configure\s+set|deploy\s)' && block "
 if seg_matches '^gh\s+api(\s|$)'; then
   seg_matches '^gh\s+api\s.*(-X|--method)[[:space:]=]*(POST|PUT|PATCH|DELETE|post|put|patch|delete)' && block "GitHub API write"
   if seg_matches '^gh\s+api\s+graphql'; then
-    printf '%s' "$CMD" | grep -Eq -- 'mutation' && block "GitHub GraphQL mutation"
+    printf '%s' "$CMD" | grep -Eq -- 'mutation|--input|=@|\$|`' && block "GitHub GraphQL call may be a mutation"
   elif ! seg_matches '^gh\s+api\s.*(-X|--method)[[:space:]=]*(GET|get)'; then
     seg_matches '^gh\s+api\s.*\s(-[fF]|--field|--raw-field|--input)' && block "GitHub API write (fields imply POST)"
   fi
