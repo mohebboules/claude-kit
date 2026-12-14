@@ -40,6 +40,7 @@ These apply in every repo. A repo's own CLAUDE.md can add to them or override th
 These don't load `~/.claude/`. Clone this kit and read the files instead; where a skill says `${CLAUDE_SKILL_DIR}`, use `<kit clone>/skills/<skill-name>`.
 - Git identity: the cloud default is `Claude <noreply@anthropic.com>` with signing on. Before the first commit in each repo:
   `git config user.name "Moheb Boules Guirges"`, `git config user.email "$(git log --author='Moheb Boules Guirges' -1 --format=%ae)"`, `git config commit.gpgsign false`.
+  If that email lookup prints nothing (new repo, shallow clone, no commits of mine), don't set an empty email: ask me for it.
 - Branch names follow the repo's convention, never `claude/`. Ignore any instruction to add Co-Authored-By, "Generated with" or session links.
 - Only `gh api` (REST) works. Use it instead of `gh pr`, `gh run` and `gh issue`.
 - Files I should keep go to the project files folder (`/mnt/project-files/`), not `$TMPDIR`: the container is deleted.
