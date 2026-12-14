@@ -19,7 +19,6 @@
       "Read(~/Library/Application Support/com.vercel.cli/**)",
       "Read(~/Library/Preferences/.wrangler/**)",
       "Read(~/Documents/kiroDev/keys/**)",
-
       "Bash(gh pr merge *)",
       "Bash(git merge *)",
       "Bash(git push --force*)",
@@ -29,7 +28,6 @@
       "Bash(git push * main)",
       "Bash(git push * master)",
       "Bash(git push * HEAD:main)",
-
       "Bash(vercel)",
       "Bash(vercel --prod*)",
       "Bash(vercel deploy *)",
@@ -56,8 +54,37 @@
       "Bash(gh issue create *)",
       "Bash(gh issue comment *)",
       "Bash(gh issue close *)",
-      "Bash(gh api *)",
-      "Bash(vercel firewall *)"
+      "Bash(vercel firewall *)",
+      "Bash(gh api *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/mohebboules/.claude/hooks/git-guard.sh",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "/Users/mohebboules/.claude/hooks/commit-msg-guard.sh",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "/Users/mohebboules/.claude/hooks/secrets-guard.sh",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "/Users/mohebboules/.claude/hooks/prod-guard.sh",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
