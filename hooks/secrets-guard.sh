@@ -4,13 +4,18 @@
 . "$(dirname "$(readlink -f "$0")")/lib.sh"
 
 # Obfuscation we can't check reliably: ANSI-C strings with escapes, brace expansion after a dot.
-printf '%s' "$CMD" | grep -Eq -- "\\\$'[^']*\\\\(x|[0-7]|u)" && block "escaped \$'...' string"
+printf '%s' "$CMD" | grep -Eq -- "\\\$'[^']*\\\\" && block "escaped \$'...' string"
+printf '%s' "$CMD" | grep -Eq -- '\$"' && block "\$\"...\" string"
 printf '%s' "$CMD" | grep -Eq -- '\.\{' && block "brace expansion may hide a secret file"
+# A brace list or range ({a,b} or {a..b}) in a token that also has a dot, e.g. .e{n,}v or x.{pem,key}.
+printf '%s' "$CMD" | grep -Eq -- '(^|[[:space:]])[^[:space:]]*\{[^}[:space:]]*(,|\.\.)[^}[:space:]]*\}[^[:space:]]*' \
+  && printf '%s' "$CMD" | grep -Eo -- '(^|[[:space:]])[^[:space:]]*\{[^}[:space:]]*(,|\.\.)[^}[:space:]]*\}[^[:space:]]*' | grep -q '\.' \
+  && block "brace expansion may hide a secret file"
 
 # Drop quotes and backslashes (".e""nv", .e\nv), then remove example env files, which are fine.
 clean=$(printf '%s' "$CMD" | tr -d "\"'\\\\" | sed -E 's/\.env\.(example|sample|template|dist)//g')
 
-pre='(^|[[:space:]/"'"'"'=:<>])'
+pre='(^|[[:space:]/"'"'"'=:<>$])'
 post='([[:space:]"'"'"'/;|&)<>]|$)'
 
 printf '%s' "$clean" | grep -Eq -- "${pre}\.env(\.[A-Za-z0-9_.-]+)?${post}" && block "touches a .env file"

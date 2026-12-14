@@ -137,6 +137,16 @@ secrets-guard|block|feat|cat .e\nv
 secrets-guard|block|feat|cat .{e,}nv
 secrets-guard|block|feat|cat $'\x2eenv'
 secrets-guard|pass|feat|echo '{"a":1}' | jq .a
+# round 4 (security review)
+prod-guard|block|feat|M=$(cat m.graphql); gh api graphql -f query="$M"
+prod-guard|block|feat|gh api graphql -f query="query { a }" -f query="mutation { b }"
+secrets-guard|block|feat|cat $HOME/.e""nv
+secrets-guard|block|feat|cat .e{n,}v
+secrets-guard|block|feat|cat x.{pem,key}
+secrets-guard|block|feat|cat $'\e'
+secrets-guard|pass|feat|jq '{a: .x, b: .y}' data.json
+git-guard|block|main|pushd ../other && git push
+git-guard|block|feat|GIT_DIR=../x/.git git push
 CASES
 
 echo "$((n-fail))/$n passed"

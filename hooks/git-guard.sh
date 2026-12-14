@@ -11,7 +11,7 @@ if seg_matches '^git push(\s|$)'; then
     && block "no force push, mirror or remote delete"
   seg_matches '^git push.*[[:space:]:/](main|master)(\s|$)' && block "no pushing to main/master"
   # If the push may run in another directory (cd, -C, --git-dir), we can't know its branch.
-  printf '%s' "$CMD" | grep -Eq -- '(^|[;&|[:space:]])cd[[:space:]]|git[[:space:]].*(-C|--git-dir|--work-tree)[[:space:]=]' \
+  printf '%s' "$CMD" | grep -Eq -- '(^|[;&|[:space:]({])(cd|pushd|popd)([[:space:]]|$)|GIT_DIR=|GIT_WORK_TREE=|env[[:space:]].*(-C|--chdir)|git[[:space:]].*(-C|--git-dir|--work-tree)[[:space:]=]' \
     && block "push runs in another directory; run it from the repo itself"
   branch=$(git -C "${CWD:-.}" rev-parse --abbrev-ref HEAD 2>/dev/null || true)
   case "$branch" in

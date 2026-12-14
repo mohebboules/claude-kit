@@ -36,6 +36,11 @@ check_gh_api() {
   return 0
 }
 each_seg check_gh_api
+# Also check the raw text, so a mutation built in another command still counts.
+if seg_matches '^gh\s+api\s+graphql'; then
+  printf '%s' "$CMD" | grep -Eiq -- 'mutation|--input|=@|\$|`' && block "GitHub GraphQL call may be a mutation"
+  [ "$(printf '%s' "$CMD" | grep -Eo -- 'query=' | wc -l)" -le 1 ] || block "more than one GraphQL query field"
+fi
 seg_matches '^gh\s+(workflow\s+(run|enable|disable)|run\s+(rerun|cancel|delete)|release\s+(create|edit|upload|delete))(\s|$)' && block "GitHub write"
 seg_matches '^gh\s+(auth\s+(logout|refresh|setup-git|switch)|ssh-key\s+(add|delete)|gpg-key\s+(add|delete)|repo\s+(archive|rename|deploy-key|create|fork))(\s|$)' && block "GitHub account or repo change"
 
