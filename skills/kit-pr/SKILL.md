@@ -8,13 +8,13 @@ disable-model-invocation: true
 # /kit-pr
 
 Running `/kit-pr` is my OK to push this branch once and open one PR for it. Every later push needs my OK again.
-Never merge, approve or close a PR. Never push to `main`. Never force-push.
+Never merge, approve or close a PR. Never push to the base or production branch. Never force-push.
 
 ## 1. Check
 
-- On `main`, `master` or the default branch: stop.
+- On the base or production branch: stop.
 - Uncommitted changes: ask what to do with them.
-- Base branch: the repo's default branch (`gh repo view --json defaultBranchRef`). A `hotfix/` branch goes into `main`. If the repo has another integration branch (like `develop`) and it's unclear, ask.
+- PR target: the base branch, per the Git rules in CLAUDE.md. A `hotfix/` branch targets the production branch. If it's unclear, ask.
 - Commits since the base (`git log --oneline <base>..HEAD`): if any carries Claude attribution (`Co-Authored-By: Claude`, "Generated with"), stop and tell me.
 - If this branch didn't go through `/kit-build` or `/kit-fix` in this session, say so and ask whether to run `${CLAUDE_SKILL_DIR}/../kit-build/review.md` first. Skip this for a `docs/` branch.
 - If a PR for this branch is already open: skip to step 4.

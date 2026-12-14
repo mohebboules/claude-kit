@@ -4,11 +4,12 @@ These apply in every repo. A repo's own CLAUDE.md can add to them or override th
 
 ## Git
 - Commit locally with my git identity. Short conventional messages: feat:, fix:, chore:, docs:, test:, refactor:.
-- In product repos, commit on a feature branch, never directly on main.
+- Branches: the **production branch** is `main` (or `master`). The **base branch** is `dev` if the repo has one, else the production branch. A repo's CLAUDE.md can say otherwise.
+- Features and fixes branch from the latest base branch, and their PRs go back into it. Never commit directly on the base or production branch.
 - Never push or open a PR without my OK for that one action.
 - NEVER merge a PR. Never merge into main. Only I merge.
 - Never add Claude attribution: no Co-Authored-By, no "Generated with Claude Code", no session links.
-- Hotfixes branch from main and go back into main.
+- Hotfixes branch from the production branch and go back into it.
 
 ## Security
 - Never read, print or use secret values (.env files, keys, tokens, passwords). I type secrets myself.

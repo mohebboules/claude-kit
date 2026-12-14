@@ -61,7 +61,7 @@ Iterate until I approve.
 
 ## 8. Write and commit
 
-- **Branch:** on `main` in a product repo, create `docs/<feature-slug>`. If `/kit-shape` already made one, stay on it.
+- **Branch:** on the base or production branch, `git fetch origin`, then `git switch -c docs/<feature-slug> origin/<base>`. If `/kit-shape` already made one, stay on it.
 - Write the task docs with step 5 of `${CLAUDE_SKILL_DIR}/tasks.md`.
 - Commit the ADRs and plan: `docs: add <feature> design and plan`.
 

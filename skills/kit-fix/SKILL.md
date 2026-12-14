@@ -12,12 +12,12 @@ Stop and ask me the moment a decision is mine. Don't guess.
 
 The bug: $ARGUMENTS
 
-If the first word is `hotfix`, this is a **hotfix**: a production bug that goes straight into `main`.
+If the first word is `hotfix`, this is a **hotfix**: a production bug that goes straight into the production branch (`main` or `master`).
 
 ## 1. Branch
 
-- **Hotfix:** `git fetch origin`, then `git switch -c hotfix/<short-slug> origin/main`. Always from the latest `main`, even if you're on another branch. If there are uncommitted changes, stop and ask.
-- **Normal fix:** on `main`, create `fix/<short-slug>`. On another branch, stay on it.
+- **Hotfix:** `git fetch origin`, then `git switch -c hotfix/<short-slug> origin/<production>`. Always from the latest production branch, even if you're on another branch. If there are uncommitted changes, stop and ask.
+- **Normal fix:** on the base or production branch, `git fetch origin`, then `git switch -c fix/<short-slug> origin/<base>`. On another branch, stay on it.
 - Record the start point: `git rev-parse HEAD`.
 
 ## 2. Diagnose
