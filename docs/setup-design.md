@@ -10,7 +10,7 @@ Docs were checked on 14 Dec 2026. Links are at the end. Items marked *(unverifie
 
 1. **Rules go in one place:** a global `~/.claude/CLAUDE.md`. Today they are copied into about 15 repo memories.
 2. **The rules that matter are enforced, not just hoped for:**
-   - permission rules and hooks on your Mac;
+   - permission rules on your Mac;
    - branch protection on GitHub, the only thing that also stops cloud sessions and people.
 3. **You use 7 commands of your own**: `/shape`, `/design`, `/build`, `/ship`, `/land`, `/fix`, `/incident`. They run Matt Pocock's skills inside, copied as hidden helpers, and live in a private repo `claude-kit` that you can share.
 4. **One session per task.** Worktrees for parallel tasks. Claude Projects later: personal projects first, work repos after the GitHub security review.
@@ -23,7 +23,7 @@ Docs were checked on 14 Dec 2026. Links are at the end. Items marked *(unverifie
 | Need | Tool | Why |
 |---|---|---|
 | Claude should *know* a rule | CLAUDE.md | Loaded every session; cheap |
-| Claude must *never* do something | Permission deny rule, hook, or GitHub setting | Enforced, whatever the model decides |
+| Claude must *never* do something | Permission deny rule or GitHub setting | Enforced, whatever the model decides |
 | A job you repeat | Skill (manual `/command`) | Same steps every time; costs no context until called |
 | Knowledge about one repo | Repo `CLAUDE.md` | Committed, so your team gets it too |
 | Learnings Claude picks up | Auto memory | Per repo, written by Claude |
@@ -36,9 +36,8 @@ Docs were checked on 14 Dec 2026. Links are at the end. Items marked *(unverifie
 | Place | Contents | Shared with |
 |---|---|---|
 | `~/.claude/CLAUDE.md` | Your personal rules: git, secrets, prod, style, tests, docs (draft in Appendix A) | Only you; every local session |
-| `~/.claude/settings.json` | `attribution: false`, deny/ask rules, hooks, default mode | Only you |
-| `~/.claude/hooks/` | Guard scripts (git, secrets, prod writes) | Only you |
-| `claude-kit` repo (private, GitHub) | Your 7 commands, Matt's copied skills, the source copy of CLAUDE.md, hooks, and `install.sh` (links skills into `~/.claude/skills/`) | You, your other accounts, friends you invite |
+| `~/.claude/settings.json` | `attribution: false`, deny/ask rules, default mode | Only you |
+| `claude-kit` repo (private, GitHub) | Your 7 commands, Matt's copied skills, the source copy of CLAUDE.md, the settings snippet, and `install.sh` (links skills into `~/.claude/skills/`) | You, your other accounts, friends you invite |
 | Repo `CLAUDE.md` | Stack, commands, architecture, repo-specific rules | Your team, through git |
 | Repo `.claude/rules/*.md` | Path rules, e.g. `paths: lib/**` gets the Flutter rules | Your team |
 | Repo `docs/adr/` | ADRs: one decision and why, permanent | Your team |
@@ -108,9 +107,8 @@ claude-kit/                  (private GitHub repo)
   skills/
     shape/ design/ build/ ship/ land/ fix/ incident/    (your 7, visible)
     vendor-mattpocock/…      (copied helpers, hidden, with his LICENSE)
-  hooks/                     → linked into ~/.claude/hooks/
-  settings.snippet.json      (deny/ask rules, hooks, attribution)
-  install.sh                 (links skills + hooks, copies CLAUDE.md; prints the settings to merge)
+  settings.snippet.json      (deny/ask rules, attribution)
+  install.sh                 (links skills, copies CLAUDE.md; prints the settings to merge)
   README.md
 ```
 - **Personal skills (linked into `~/.claude/skills/`)** give short names like `/shape`. As a plugin, every name would carry a prefix (`/kit:shape`).
@@ -119,7 +117,7 @@ claude-kit/                  (private GitHub repo)
 
 ---
 
-## 6. Enforcement: permissions, hooks, GitHub
+## 6. Enforcement: permissions, GitHub
 
 ### 6.1 Permission rules (`~/.claude/settings.json`)
 Rules are checked in this order: **deny → ask → allow**, and the first match wins. Deny and ask rules hold in every mode, including auto. Draft in Appendix B.
@@ -132,22 +130,21 @@ Rules are checked in this order: **deny → ask → allow**, and the first match
 | **Ask** | `git push`, `gh pr create`. That ask is your per-action OK, and the app enforces it |
 | **Allow** | Read-only commands (git status/diff/log, `gh pr view/checks`, tests, lint, build) to cut prompts. Run `/fewer-permission-prompts` once to find them |
 
-**Known gap:** a Read deny rule also covers `cat`, `head` and `sed` on that file, but not `grep -r` or a script that opens the file. The real fix is the sandbox (6.4).
+**Known gap:** a Read deny rule also covers `cat`, `head` and `sed` on that file, but not `grep -r` or a script that opens the file. The sandbox (6.4) would close it; for now we accept the gap.
 
-### 6.2 Hooks: KISS (decided 14 Dec)
-**Rule: hooks only for the few things nothing else can express. Never as a security boundary.**
-Pattern matching can't fully parse shell. Four rounds of security review proved it: each round found another way to hide a command.
+### 6.2 Hooks: none for security (decided 14 Dec)
+We tried four bash guard hooks and removed them:
+- **They can't do the job.** Regex can't fully parse shell; four security-review rounds each found a new bypass.
+- **They broke normal work.** They blocked ordinary edits and jq commands that only mentioned a pattern.
+- **They don't run in cloud sessions or Project threads.**
 
-| Hook | Status | Replaced by |
-|---|---|---|
-| **git-guard** (~20 lines) | **Keep** | — blocks a push while on `main`/`master`, `reset --hard`, `clean -f`, `branch -D`, `--no-verify` |
-| commit-msg-guard | Remove soon | `attribution: false` + global rule |
-| secrets-guard | Temporary; remove once the sandbox is on | Sandbox (OS-level file read limits) |
-| prod-guard | Temporary; remove once read-only credentials are in place | Read-only AWS role, Cloudflare token, Jira scopes |
+What replaced them:
+- **Git:** deny rules for `git reset --hard`, `git clean`, `git branch -D`, `--no-verify` (plus the merge and push rules above).
+- **Attribution:** `attribution: false` + the global rule.
+- **Prod writes:** deny rules + read-only credentials (step 12).
+- **Secrets:** Read deny rules; the sandbox (6.4) if you want the `grep -r` gap closed.
 
-The three temporary hooks still need `hooks/lib.sh`; delete it with them.
-
-Claude can't edit `~/.claude/` without a prompt: it's a protected path, and allow rules don't pre-approve it.
+**Hooks are still fine for automation where a miss costs nothing:** a formatter after edits, a notification when a long task ends, context at session start.
 
 ### 6.3 GitHub (you do this in GitHub, not Claude)
 - **Branch protection / rulesets on `main`** for every active repo: PR required, 1 approval from you (CODEOWNERS), no force push, no deletion.
@@ -157,7 +154,7 @@ Claude can't edit `~/.claude/` without a prompt: it's a protected path, and allo
 ### 6.4 Permission mode
 - **Default for local dev sessions: auto mode.** A classifier approves safe actions; your deny and ask rules still apply.
 - **Never use `bypassPermissions`.**
-- **Sandbox (`/sandbox`):** limits Bash file access and network at the OS level. **Decided: set it up** (step 5b); check its docs first, then try it on one repo. The docs say it is not a full security boundary, but unlike hooks it doesn't depend on how a command is written.
+- **Sandbox (`/sandbox`):** limits Bash file access and network at the OS level. **Optional** (step 5b): try `/sandbox` on one repo and keep it if it doesn't get in the way. It reuses your Read deny rules at the OS level, so `grep -r` can't read `.env`. Costs: network prompts for new sites; it hides `~/.aws` and `~/.ssh` by default (Claude Code 2.1.341+), which would need allowing for read-only AWS checks. The docs say it is not a full security boundary.
 
 ---
 
@@ -210,9 +207,9 @@ Use a CLI with read-only credentials where one exists: it costs little context, 
 
 | System | Use | Read-only how | Setup cost |
 |---|---|---|---|
-| GitHub | `gh` CLI | Deny rules + hooks (your `gh` login has full rights). Optional: GitHub MCP with `X-MCP-Readonly: true` | Free |
+| GitHub | `gh` CLI | Deny/ask rules (your `gh` login has full rights). Optional: GitHub MCP with `X-MCP-Readonly: true` | Free |
 | AWS | `aws` CLI, read-only profile | IAM: `ViewOnlyAccess` or `SecurityAudit` (`ReadOnlyAccess` can read S3 data) | Free |
-| Vercel | `vercel` CLI | No read-only token or MCP mode exists → deny rules + hook | Free |
+| Vercel | `vercel` CLI | No read-only token or MCP mode exists → deny rules | Free |
 | Cloudflare | `wrangler` / API | API token with read scopes only | Free |
 | Jira | Atlassian Rovo MCP | Grant only read + search scopes | Free |
 | Grafana | `mcp-grafana` | `--disable-write` + Viewer service account | Free |
@@ -287,16 +284,16 @@ Each step is one change, done only after your OK.
 | 1 | `attribution: false` in `~/.claude/settings.json` | Claude, after your OK | Free |
 | 2 | Write global `~/.claude/CLAUDE.md` (Appendix A) | Claude, after your OK | Free; ~1–2k tokens per session |
 | 3 | Deny/ask/allow rules (Appendix B) | Claude, after your OK | Free |
-| 4 | Hooks: one small git-guard; three temporary guards (6.2) ✅ | Claude, after your OK | Free; a few ms per Bash call |
+| 4 | ~~Hooks~~: tried, then removed (6.2); git rules moved into deny rules ✅ | — | — |
 | 5 | Branch protection on `main` (start with backend, mobile, ainpark) | **You**, in GitHub | Free |
-| 5b | Sandbox: check docs, try on one repo, then remove secrets-guard | Claude, after your OK | Free |
+| 5b | Sandbox (optional): `/sandbox` on one repo | Claude, after your OK | Free; network prompts |
 | 6 | Plugin cleanup, one by one | Claude, after each OK | Free; less context |
 | 7 | Create the private `claude-kit` repo; copy Matt's skills (hidden, with his LICENSE); write `install.sh`. Claude writes the files locally; you commit and push | You + Claude | Free |
 | 8 | Write the 7 commands one by one, starting with `/build`, then `/ship`, `/fix`, `/shape`, `/design`, `/land`, `/incident`. Try each on a real task before the next | Claude, one at a time | Free; `/design` and `/build` use subagents → more usage |
 | 9 | Run `install.sh`, then uninstall the Matt plugin | Claude, after your OK | Free |
 | 10 | Repo CLAUDE.md for the main repos | Claude drafts; you commit via PR | Free |
 | 11 | Memory cleanup in repo memories | Claude, after your OK | Free |
-| 12 | Read-only credentials: AWS profile, Cloudflare token, Jira MCP, Grafana MCP; then remove prod-guard | **You** create them | Free |
+| 12 | Read-only credentials: AWS profile, Cloudflare token, Jira MCP, Grafana MCP | **You** create them | Free |
 | 13 | Morning sweep scheduled task | Separate design | Plan usage |
 | 14 | Claude Projects: waitlist, personal project first | You | Plan usage |
 | 15 | Plan decision (Max / Ultra / Team) | **You** | $ |
@@ -308,7 +305,7 @@ Each step is one change, done only after your OK.
 | Feature | Risk | Mitigation |
 |---|---|---|
 | Desktop app | Injects "add Co-Authored-By" instructions | `attribution: false` (confirmed: the app switched its instruction) + global rule |
-| superpowers | Offers to merge locally | Turn off; git-guard |
+| superpowers | Offers to merge locally | Turn off; `git merge` deny rule |
 | Matt `implement` (copied) | Commits by itself | Allowed now; attribution off |
 | Copied Matt skills | Upstream fixes don't arrive on their own | Compare with his repo about once a quarter |
 | Project threads / cloud | No hooks, no `~/.claude` rules | Branch protection; rules in project instructions |
@@ -325,7 +322,7 @@ Each step is one change, done only after your OK.
 1. codex plugin: keep or remove?
 2. Ultra vs Max: only if you hit limits.
 3. Team plan for the company: later, separate decision.
-4. ~~Sandbox~~: decided 14 Dec, set it up (step 5b).
+4. Sandbox: optional; try on one repo (step 5b).
 
 ---
 
@@ -365,7 +362,7 @@ Each step is one change, done only after your OK.
 - Task tracking: local markdown in docs/plans/. Jira only when I ask.
 ```
 
-## Appendix B — draft permission rules (to be checked against the docs at step 3)
+## Appendix B — first draft of the permission rules (live version: `settings.snippet.json`)
 
 ```json
 {

@@ -44,7 +44,11 @@
       "Bash(gh variable set *)",
       "Bash(gh repo edit *)",
       "Bash(gh repo delete *)",
-      "Bash(gh release delete *)"
+      "Bash(gh release delete *)",
+      "Bash(git reset *--hard*)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(git * --no-verify*)"
     ],
     "ask": [
       "Bash(git push *)",
@@ -56,35 +60,6 @@
       "Bash(gh issue close *)",
       "Bash(vercel firewall *)",
       "Bash(gh api *)"
-    ]
-  },
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "/Users/mohebboules/.claude/hooks/git-guard.sh",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "/Users/mohebboules/.claude/hooks/commit-msg-guard.sh",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "/Users/mohebboules/.claude/hooks/secrets-guard.sh",
-            "timeout": 10
-          },
-          {
-            "type": "command",
-            "command": "/Users/mohebboules/.claude/hooks/prod-guard.sh",
-            "timeout": 10
-          }
-        ]
-      }
     ]
   }
 }
