@@ -25,7 +25,7 @@ Read the repo's `CLAUDE.md`, `GLOSSARY.md` and the ADRs for the area you'll touc
 
 ## 2. Branch
 
-- On the base or production branch (see the Git rules in CLAUDE.md): `git fetch origin`, then `git switch -c feature/<short-slug> origin/<base>` (or the repo's own prefix). Never commit on the base or production branch.
+- On the base or production branch (see the Git rules in CLAUDE.md): `git fetch origin`, then `git switch -c feat/<short-slug> origin/<base>`. Never commit on the base or production branch.
 - Already on another branch (a worktree session, or an earlier task): stay on it.
 - Record the start point: `git rev-parse HEAD`. The review diffs against it.
 
