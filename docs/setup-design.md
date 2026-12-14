@@ -303,7 +303,7 @@ Each step is one change, done only after your OK.
 | 8 | ~~Write the commands~~ Done 14 Dec: `/kit-shape`, `/kit-architect`, `/kit-build`, `/kit-pr`, `/kit-land`, `/kit-fix`. `/kit-incident` deferred to after step 12. Try the flow on a real task | Claude | Plan usage; `/kit-architect` and `/kit-build` use subagents |
 | 9 | ~~Run `install.sh`, uninstall the Matt plugin~~ Done 14 Dec. Re-run `install.sh` after adding a new skill folder | Claude | Free |
 | 10 | Repo CLAUDE.md: add a short **Workflow** section per repo (base and production branch, deploy, health URLs, how to verify locally). **Later, by you**: each repo's CI/CD differs. Until then: base is `dev` if it exists, else `main`/`master` | You, later | Free |
-| 11 | Memory cleanup in repo memories | Claude, after your OK | Free |
+| 11 | ~~Memory cleanup~~ Done 14 Dec, local memory only: the 9 "never commit" memories that contradicted the commit rule moved to `~/.claude/memory-backup-2026-12-14/` (originals of edited files there too); 5 others trimmed. Other duplicates: clean as you go (`/memory` in a session) | Claude | Free |
 | 12 | Read-only credentials: AWS profile, Cloudflare token, Jira MCP, Grafana MCP | **You** create them | Free |
 | 13 | Morning sweep scheduled task | Separate design | Plan usage |
 | 14 | Claude Projects: waitlist, personal project first | You | Plan usage |
