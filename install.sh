@@ -26,6 +26,13 @@ mkdir -p "$claude/skills"
 
 link "$kit/global/CLAUDE.md" "$claude/CLAUDE.md"
 
+for path in "$claude"/skills/*; do
+  if [ -L "$path" ] && [[ "$(readlink "$path")" == "$kit/"* ]] && [ ! -e "$path" ]; then
+    rm "$path"
+    echo "removed  $path (renamed or deleted in the kit)"
+  fi
+done
+
 for dir in "$kit"/skills/*/; do
   name="$(basename "$dir")"
   link "${dir%/}" "$claude/skills/$name"
