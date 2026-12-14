@@ -181,23 +181,23 @@ What replaced them:
 
 ---
 
-## 9. Plugins: cleanup
+## 9. Plugins: cleanup (done 14 Dec)
 
-19 are on in every session today. Each removal is a separate OK.
+A plugin that is off costs nothing and stays installed. "Off" is the shelf.
 
-| Plugin | Proposal | Why |
+| Group | Plugins | How |
 |---|---|---|
-| mattpocock-skills | **Uninstall after copying** into claude-kit | Its ~25 commands would clutter your menu |
-| code-review, security-guidance, typescript-lsp | Keep | Useful, light |
-| feature-dev | Keep for now | Its architecture step can inspire `/design`; remove later |
-| context7 | Keep **one** docs tool | You have the context7 plugin, the ctx7 CLI rule and the `find-docs` skill — three for one job |
-| vercel, figma, medusa-dev | **Enable per repo** only where used | Heavy context in unrelated sessions |
-| superpowers | Off | Conflicts with Matt; offers local merge |
-| claude-mem | Off | Section 8 |
-| codex | Off unless you want it | **Sends your code to OpenAI** for second opinions. A security decision |
-| marketing, design, design-research, example-skills, ui-ux-pro-max, andrej-karpathy-skills, warp | Off | Unused, or covered by CLAUDE.md |
+| Always on | code-review, security-guidance, typescript-lsp, context7, feature-dev, codex (your call), mattpocock-skills (until copied) | User level |
+| On in one repo | vercel, medusa-dev | `claude plugin enable <id> --scope local` inside the repo. Writes the gitignored `.claude/settings.local.json`; overrides user "off". Desktop worktrees read the main checkout's settings |
+| Shelf | figma, design-research, design, marketing, superpowers, claude-mem, example-skills, ui-ux-pro-max, andrej-karpathy-skills, warp | Off. Need one: **+ → Plugins** in the session (reloads at once), or `claude plugin enable <id>` then `/reload-plugins`. It stays on everywhere until you turn it off |
 
-Also on claude.ai: the **Upwork connector** is connected in your sessions and has write tools (send messages, proposals). Disconnect it if you don't need it.
+- Turned off 14 Dec: about 17k tokens less in every session (from `claude plugin details`).
+- There is no per-session switch in the desktop app, and plugin skills can't be hidden one by one.
+- Backup: `~/.claude/settings.json.bak-2026-12-14-plugins`.
+- codex: **sends your code to OpenAI** for second opinions. Keep or shelve: your decision.
+- On claude.ai: the **Upwork connector** has write tools (send messages, proposals). Disconnect it if you don't need it (claude.ai → Settings → Connectors).
+
+Docs: [scopes](https://code.claude.com/docs/en/plugins/loading.md) · [/reload-plugins](https://code.claude.com/docs/en/plugins/cli-reference) · [worktrees](https://code.claude.com/docs/en/worktrees.md)
 
 ---
 
@@ -287,7 +287,7 @@ Each step is one change, done only after your OK.
 | 4 | ~~Hooks~~: tried, then removed (6.2); git rules moved into deny rules ✅ | — | — |
 | 5 | Branch protection on `main` (start with backend, mobile, ainpark) | **You**, in GitHub | Free |
 | 5b | Sandbox (optional): `/sandbox` on one repo | Claude, after your OK | Free; network prompts |
-| 6 | Plugin cleanup, one by one | Claude, after each OK | Free; less context |
+| 6 | ~~Plugin cleanup~~ Done 14 Dec (12 off; vercel and medusa per repo still to do) | Claude, after each OK | Free; less context |
 | 7 | Create the private `claude-kit` repo; copy Matt's skills (hidden, with his LICENSE); write `install.sh`. Claude writes the files locally; you commit and push | You + Claude | Free |
 | 8 | Write the 7 commands one by one, starting with `/build`, then `/ship`, `/fix`, `/shape`, `/design`, `/land`, `/incident`. Try each on a real task before the next | Claude, one at a time | Free; `/design` and `/build` use subagents → more usage |
 | 9 | Run `install.sh`, then uninstall the Matt plugin | Claude, after your OK | Free |
