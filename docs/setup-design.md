@@ -64,7 +64,7 @@ All 7 are **manual only** (`disable-model-invocation: true`): Claude never start
 | `/build <task>` | Starting a task | Task = number (`docs/plans/*/NN-*.md`), path or description → feature branch if on `main` → implement (tests via `tdd` only at agreed seams) → local commits, no attribution → verify each acceptance criterion locally (curl / browser pane or Playwright / iOS simulator; 1–3 screenshots) → review: 3 parallel subagents (Standards incl. your CLAUDE.md rules, Spec, Risk = bugs + security) → fixes obvious issues → report | Unagreed seams; decisions found during build or review; final report |
 | `/pr` | You're happy with the report | Checks branch, base and commits (no attribution) → PR body (Matt `pr` template, or the repo's own template) with evidence → push once + `gh pr create` (`/pr draft` for a draft) → desktop app watches CI and comments → fixes CI failures and obvious comments locally | Every later push; comments it doesn't agree with; never replies on GitHub |
 | `/land` | After **you** merge | Watches the deploy and health, read-only → saves learnings to auto memory | — |
-| `/fix` | Bug; `/fix hotfix` for prod | Diagnose (Matt `diagnosing-bugs`) → fix → verify → review → report. Hotfix: branch from `main`, PR into `main` | Root cause before fixing; final report |
+| `/fix` | Bug; `/fix hotfix <bug>` for prod | Branch (`fix/` or, for hotfix, `hotfix/` from latest `origin/main`) → diagnose locally with `diagnosing-bugs` (prod/staging read-only) → root cause + proposed fix → smallest fix, regression test only at a correct seam → verify and review as in `/build` → report | Root cause before fixing (skipped for obvious one-liners); final report |
 | `/incident` | Something wrong in prod | Read-only investigation → timeline file → postmortem draft | Any action beyond reading |
 
 Use Matt's skills directly only for these: `/research` (spike, findings in markdown) and `/handoff` (session too long → fresh session).
@@ -300,7 +300,7 @@ Each step is one change, done only after your OK.
 | 5b | Sandbox (optional): `/sandbox` on one repo | Claude, after your OK | Free; network prompts |
 | 6 | ~~Plugin cleanup~~ Done 14 Dec (12 off; vercel and medusa per repo still to do) | Claude, after each OK | Free; less context |
 | 7 | ~~Copy Matt's skills, write `install.sh`~~ Done 14 Dec | Claude | Free |
-| 8 | `/build`, `/pr` written 14 Dec. Write the 7 commands one by one, starting with `/build`, then `/pr`, `/fix`, `/shape`, `/architect`, `/land`, `/incident`. Try each on a real task before the next | Claude, one at a time | Free; `/architect` and `/build` use subagents → more usage |
+| 8 | `/build`, `/pr`, `/fix` written 14 Dec. Write the 7 commands one by one, starting with `/build`, then `/pr`, `/fix`, `/shape`, `/architect`, `/land`, `/incident`. Try each on a real task before the next | Claude, one at a time | Free; `/architect` and `/build` use subagents → more usage |
 | 9 | ~~Run `install.sh`, uninstall the Matt plugin~~ Done 14 Dec. Re-run `install.sh` after adding a new skill folder | Claude | Free |
 | 10 | Repo CLAUDE.md for the main repos | Claude drafts; you commit via PR | Free |
 | 11 | Memory cleanup in repo memories | Claude, after your OK | Free |
