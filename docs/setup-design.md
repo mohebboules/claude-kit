@@ -187,15 +187,15 @@ A plugin that is off costs nothing and stays installed. "Off" is the shelf.
 
 | Group | Plugins | How |
 |---|---|---|
-| Always on | code-review, security-guidance, typescript-lsp, context7, feature-dev, codex (your call), mattpocock-skills (until copied) | User level |
+| Always on | code-review, security-guidance, typescript-lsp, context7, feature-dev, mattpocock-skills (until copied) | User level |
 | On in one repo | vercel, medusa-dev | `claude plugin enable <id> --scope local` inside the repo. Writes the gitignored `.claude/settings.local.json`; overrides user "off". Desktop worktrees read the main checkout's settings |
-| Shelf | figma, design-research, design, marketing, superpowers, claude-mem, example-skills, ui-ux-pro-max, andrej-karpathy-skills, warp | Off. Need one: **+ → Plugins** in the session (reloads at once), or `claude plugin enable <id>` then `/reload-plugins`. It stays on everywhere until you turn it off |
+| Shelf | figma, design-research, design, marketing, superpowers, claude-mem, codex, example-skills, ui-ux-pro-max, andrej-karpathy-skills, warp | Off. Need one: **+ → Plugins** in the session (reloads at once), or `claude plugin enable <id>` then `/reload-plugins`. It stays on everywhere until you turn it off |
 
 - Turned off 14 Dec: about 17k tokens less in every session (from `claude plugin details`).
 - There is no per-session switch in the desktop app, and plugin skills can't be hidden one by one.
 - Backup: `~/.claude/settings.json.bak-2026-12-14-plugins`.
-- codex: **sends your code to OpenAI** for second opinions. Keep or shelve: your decision.
-- On claude.ai: the **Upwork connector** has write tools (send messages, proposals). Disconnect it if you don't need it (claude.ai → Settings → Connectors).
+- codex off (your decision, 14 Dec): it sent code to OpenAI. claude-mem's background worker stopped too.
+- Upwork connector: not needed. You remove it on claude.ai → Settings → Connectors (Claude can't).
 
 Docs: [scopes](https://code.claude.com/docs/en/plugins/loading.md) · [/reload-plugins](https://code.claude.com/docs/en/plugins/cli-reference) · [worktrees](https://code.claude.com/docs/en/worktrees.md)
 
@@ -319,7 +319,7 @@ Each step is one change, done only after your OK.
 
 ## 17. Open decisions (yours)
 
-1. codex plugin: keep or remove?
+1. ~~codex plugin~~ Off (14 Dec).
 2. Ultra vs Max: only if you hit limits.
 3. Team plan for the company: later, separate decision.
 4. Sandbox: optional; try on one repo (step 5b).
