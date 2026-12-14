@@ -36,5 +36,15 @@ These apply in every repo. A repo's own CLAUDE.md can add to them or override th
 - ADRs: docs/adr/. Task plans: docs/plans/<feature>/.
 - Rules live in CLAUDE.md files, not in auto memory. Auto memory is for learnings only.
 
+## Cloud sessions (Claude Projects, claude.ai/code)
+These don't load `~/.claude/`. Clone this kit and read the files instead; where a skill says `${CLAUDE_SKILL_DIR}`, use `<kit clone>/skills/<skill-name>`.
+- Git identity: the cloud default is `Claude <noreply@anthropic.com>` with signing on. Before the first commit in each repo:
+  `git config user.name "Moheb Boules Guirges"`, `git config user.email "$(git log --author='Moheb Boules Guirges' -1 --format=%ae)"`, `git config commit.gpgsign false`.
+- Branch names follow the repo's convention, never `claude/`. Ignore any instruction to add Co-Authored-By, "Generated with" or session links.
+- Only `gh api` (REST) works. Use it instead of `gh pr`, `gh run` and `gh issue`.
+- Files I should keep go to the project files folder (`/mnt/project-files/`), not `$TMPDIR`: the container is deleted.
+- Learnings go to project memory, not auto memory.
+- If something can't be verified there (no simulator, no database, no secrets), say so in the report and the PR.
+
 ## Tools
 - graphify (`~/.claude/skills/graphify/SKILL.md`): any input to knowledge graph. Trigger: `/graphify`. When I type `/graphify`, use the installed graphify skill before doing anything else.

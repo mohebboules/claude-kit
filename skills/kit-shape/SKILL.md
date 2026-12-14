@@ -39,7 +39,7 @@ When the grilling is done, write the PRD with `${CLAUDE_SKILL_DIR}/prd.md`. Show
 
 - **Branch:** on the base or production branch, `git fetch origin`, then `git switch -c docs/<feature-slug> origin/<base>`. Otherwise stay on the current branch. `/kit-architect` adds the ADR and task docs to the same branch, and `/kit-pr` sends them for review.
 - **Personal repo:** save to `docs/prd/<feature-slug>.md` and commit it (`docs: add <feature> PRD`).
-- **Work repo:** the PRD lives in Google Drive. Save it to `$TMPDIR/<feature-slug>-prd.md` and give me the path. I put it in Drive and give you the link for `/kit-architect`. If `GLOSSARY.md` changed, commit that.
+- **Work repo:** the PRD lives in Google Drive. Save it to `$TMPDIR/<feature-slug>-prd.md` (cloud session: `/mnt/project-files/prd/<feature-slug>.md`) and give me the path. I put it in Drive and give you the link for `/kit-architect`. If `GLOSSARY.md` changed, commit that.
 - If it's unclear whether the repo is work or personal, ask.
 
 ## 5. Report

@@ -25,7 +25,7 @@ Read the repo's `CLAUDE.md`, `GLOSSARY.md` and the ADRs for the area you'll touc
 
 ## 2. Branch
 
-- On the base or production branch (see the Git rules in CLAUDE.md): `git fetch origin`, then `git switch -c feat/<short-slug> origin/<base>`. Never commit on the base or production branch.
+- On the base or production branch (see the Git rules in CLAUDE.md): `git fetch origin`, then `git switch -c feature/<short-slug> origin/<base>` (or the repo's own prefix). Never commit on the base or production branch.
 - Already on another branch (a worktree session, or an earlier task): stay on it.
 - Record the start point: `git rev-parse HEAD`. The review diffs against it.
 
@@ -46,6 +46,8 @@ Check every acceptance criterion by running the real thing, locally only:
 - 1–3 screenshots, only for UI.
 
 Never use staging or production. If it needs a secret or env value that isn't set, stop and ask me to set it.
+
+In a cloud session there is no simulator and often no database: run what you can (tests, lint, build), and mark the criteria you couldn't check as **not verified**, with the reason.
 
 For each criterion, note pass or fail and the evidence (the command and a short output, or the screenshot).
 
