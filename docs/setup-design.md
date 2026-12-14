@@ -285,7 +285,7 @@ Each step is one change, done only after your OK.
 | 2 | Write global `~/.claude/CLAUDE.md` (Appendix A) | Claude, after your OK | Free; ~1–2k tokens per session |
 | 3 | Deny/ask/allow rules (Appendix B) | Claude, after your OK | Free |
 | 4 | ~~Hooks~~: tried, then removed (6.2); git rules moved into deny rules ✅ | — | — |
-| 5 | Branch protection on `main` (start with backend, mobile, ainpark) | **You**, in GitHub | Free |
+| 5 | ~~Branch protection~~ Set aside 14 Dec: not part of the Claude setup | **You**, in GitHub | Free |
 | 5b | Sandbox (optional): `/sandbox` on one repo | Claude, after your OK | Free; network prompts |
 | 6 | ~~Plugin cleanup~~ Done 14 Dec (12 off; vercel and medusa per repo still to do) | Claude, after each OK | Free; less context |
 | 7 | Create the private `claude-kit` repo; copy Matt's skills (hidden, with his LICENSE); write `install.sh`. Claude writes the files locally; you commit and push | You + Claude | Free |
