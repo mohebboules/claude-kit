@@ -7,8 +7,15 @@ This repo is the source of truth. `~/.claude/` links to it.
 - `docs/setup-design.md` — the design: what goes where, setup order, costs.
 - `global/CLAUDE.md` — global rules. Linked to `~/.claude/CLAUDE.md`. (Not at the repo root, so it doesn't load twice when working in this repo.)
 - `settings.snippet.json` — attribution and permission rules, merged into `~/.claude/settings.json`.
-- `skills/` — `/shape`, `/design`, `/build`, `/ship`, `/land`, `/fix`, `/incident`, plus Matt Pocock's skills copied as hidden helpers (MIT). *(not yet)*
-- `install.sh` — creates the links. *(not yet)*
+- `skills/` — my commands `/shape`, `/architect`, `/build`, `/pr`, `/land`, `/fix`, `/incident` *(being written)*, plus Matt Pocock's skills (MIT, see `licenses/`).
+- `install.sh` — links `global/CLAUDE.md` and each skill folder into `~/.claude/`. Backs up anything it replaces. Doesn't touch `settings.json`.
+
+## Install
+```bash
+git clone <this repo> ~/Documents/claude-kit
+~/Documents/claude-kit/install.sh
+```
+Then merge `settings.snippet.json` into `~/.claude/settings.json`.
 
 ## Rules
 - No secrets in this repo.

@@ -12,7 +12,7 @@ Docs were checked on 14 Dec 2026. Links are at the end. Items marked *(unverifie
 2. **The rules that matter are enforced, not just hoped for:**
    - permission rules on your Mac;
    - branch protection on GitHub, the only thing that also stops cloud sessions and people.
-3. **You use 7 commands of your own**: `/shape`, `/design`, `/build`, `/ship`, `/land`, `/fix`, `/incident`. They run Matt Pocock's skills inside, copied as hidden helpers, and live in a private repo `claude-kit` that you can share.
+3. **You use 7 commands of your own**: `/shape`, `/architect`, `/build`, `/pr`, `/land`, `/fix`, `/incident`. They run Matt Pocock's skills inside, copied as hidden helpers, and live in a private repo `claude-kit` that you can share.
 4. **One session per task.** Worktrees for parallel tasks. Claude Projects later: personal projects first, work repos after the GitHub security review.
 5. **Prefer CLIs with read-only credentials over MCP.** Use MCP only for Jira and Grafana, with read scopes.
 
@@ -60,9 +60,9 @@ All 7 are **manual only** (`disable-model-invocation: true`): Claude never start
 | Command | When | What it does inside | Stops for you |
 |---|---|---|---|
 | `/shape` | New idea | Grills you on business choices (Matt `grilling` + `domain-modeling`) → short PRD (Matt `to-spec`, short) → Google Doc (work) or `docs/prd/` (personal) | Every business choice; PRD sign-off |
-| `/design` | PRD frozen | Options + trade-offs + my pick → you choose → ADR in `docs/adr/` → independent plan review (fresh subagent, asks only where it disagrees) → task docs (Matt `to-tickets`, local markdown) in `docs/plans/<feature>/` | Option choice; review questions |
+| `/architect` | PRD frozen | Options + trade-offs + my pick → you choose → ADR in `docs/adr/` → independent plan review (fresh subagent, asks only where it disagrees) → task docs (Matt `to-tickets`, local markdown) in `docs/plans/<feature>/` | Option choice; review questions |
 | `/build <task>` | Starting a task | Implement (Matt `implement`, tests only at agreed seams) → local commits, no attribution → verify against the acceptance criteria (API calls / browser pane or Playwright / iOS simulator; 1–3 screenshots) → review (Matt `code-review` + your checklist: KISS, architecture consistency, framework idioms, no hacks). Fixes obvious issues → report | Decisions found during build or review; final report |
-| `/ship` | You're happy with the report | Push branch → PR (Matt `pr` template, evidence attached) → watches CI and review comments, proposes fixes | Every push / PR (ask rule); each fix |
+| `/pr` | You're happy with the report | Push branch → PR (Matt `pr` template, evidence attached) → watches CI and review comments, proposes fixes | Every push / PR (ask rule); each fix |
 | `/land` | After **you** merge | Watches the deploy and health, read-only → saves learnings to auto memory | — |
 | `/fix` | Bug; `/fix hotfix` for prod | Diagnose (Matt `diagnosing-bugs`) → fix → verify → review → report. Hotfix: branch from `main`, PR into `main` | Root cause before fixing; final report |
 | `/incident` | Something wrong in prod | Read-only investigation → timeline file → postmortem draft | Any action beyond reading |
@@ -73,45 +73,56 @@ Later, when needed: `/jira` (tickets from task docs, only when you say), `/relea
 
 ### 4.1 A normal day
 - **Morning:** the scheduled sweep report is waiting as a markdown file. Read it.
-- **Planning:** a session in the repo → `/shape` with your rough notes → answer the questions → PRD → `/design` → pick an option → task docs. Close the session.
-- **Building:** a new session per task (Worktree toggle on for parallel tasks) → `/build 01` → read the report and screenshots → "change X", or `/ship`.
+- **Planning:** a session in the repo → `/shape` with your rough notes → answer the questions → PRD → `/architect` → pick an option → task docs. Close the session.
+- **Building:** a new session per task (Worktree toggle on for parallel tasks) → `/build 01` → read the report and screenshots → "change X", or `/pr`.
 - **Later:** CI fails or a reviewer comments → in the same session, "fix the CI failure". You merge on GitHub → `/land`.
 - **Interrupted by a bug:** new session → `/fix`. The feature session stays clean.
 
 ### 4.2 Example: auth for a new project
 1. `/shape`: you decide on social login, MFA, session length, recovery. PRD out.
-2. `/design`: for example NestJS JWT + refresh vs Cognito vs Clerk on cost, lock-in and effort → you pick → ADR → plan review → 4–6 task docs.
-3. Per task, in a new session: `/build 01` → `/ship` → you merge → `/land`.
+2. `/architect`: for example NestJS JWT + refresh vs Cognito vs Clerk on cost, lock-in and effort → you pick → ADR → plan review → 4–6 task docs.
+3. Per task, in a new session: `/build 01` → `/pr` → you merge → `/land`.
 
 ---
 
-## 5. Matt Pocock base: copied, not installed
+## 5. Matt Pocock base: copied, not installed (done 14 Dec, v1.3.1)
 
-- **Copy the ~12 Matt skills we use into `claude-kit`.** MIT license, so it's allowed; keep his `LICENSE` notice. Then uninstall the Matt plugin.
-- **Copied skills are hidden helpers** (`user-invocable: false`): your 7 commands call them, and your `/` menu shows only yours. Plugin skills can't be hidden from the menu, which is why we copy instead of install.
-- **Your overrides go straight into the copies:**
-  - short specs, no exhaustive user-story lists;
-  - TDD only at agreed seams where tests protect real logic;
-  - tracker is local markdown; Jira only through `/jira`.
-- **Updates:** none arrive by surprise. About once a quarter, compare https://github.com/mattpocock/skills with your copies and pull what you want.
+Matt's skills are MIT-licensed. His `LICENSE` is in `licenses/`, and the `pr` credits file is kept. The first commit (`chore: vendor ... unchanged`) is his exact text, so `git diff` against it shows every change you made.
 
-**Skills to copy:** grilling, domain-modeling, to-spec, to-tickets, implement, tdd, code-review, pr, diagnosing-bugs, research, handoff, codebase-design, improve-codebase-architecture.
-Only `research` and `handoff` stay visible in the menu.
+**Split by type** (decided 14 Dec):
 
-**Also turn off superpowers.** It overlaps Matt, fires on its own, and its "finish branch" step offers to **merge locally**.
+| Type | Skills | How they sit |
+|---|---|---|
+| Knowledge | grilling, domain-modeling, tdd, diagnosing-bugs, codebase-design | Hidden skills (`user-invocable: false`). Not in your menu; Claude uses them in plain chat too |
+| Process | to-spec, to-tickets, implement, code-review, pr | Plain files inside the command that uses them. They never fire alone and cost no context |
+| Direct | research, handoff | Manual commands (`disable-model-invocation: true`) |
 
-### 5.1 `claude-kit` layout and naming
+Why process skills are files: Matt marks most of them manual-only, and a manual-only skill can't be started by another skill. A skill named `code-review` would also replace the built-in `/code-review`.
+
+Dropped: improve-codebase-architecture (no command uses it; add it later if wanted).
+
+**Your overrides go into the files when each command is written (step 8):** short specs, no long user-story lists; TDD only at agreed seams; tracker is local markdown in `docs/plans/<feature>/`, Jira only when you say. Matt's references to `/setup-matt-pocock-skills` and `.scratch/` get replaced then.
+
+**Updates:** none arrive by surprise. About once a quarter, compare https://github.com/mattpocock/skills with the vendored commit and pull what you want.
+
+### 5.1 `claude-kit` layout
 ```
-claude-kit/                  (private GitHub repo)
-  CLAUDE.md                  → copied to ~/.claude/CLAUDE.md
-  skills/
-    shape/ design/ build/ ship/ land/ fix/ incident/    (your 7, visible)
-    vendor-mattpocock/…      (copied helpers, hidden, with his LICENSE)
-  settings.snippet.json      (deny/ask rules, attribution)
-  install.sh                 (links skills, copies CLAUDE.md; prints the settings to merge)
-  README.md
+claude-kit/
+  global/CLAUDE.md          → linked to ~/.claude/CLAUDE.md
+  skills/                   → each folder linked to ~/.claude/skills/<name>
+    shape/      spec.md         (+ SKILL.md in step 8)
+    architect/  tickets.md
+    build/      implement.md  review.md
+    pr/         pr-body.md
+    land/ fix/ incident/        (step 8)
+    grilling/ domain-modeling/ tdd/ diagnosing-bugs/ codebase-design/   (hidden)
+    research/ handoff/          (manual)
+  licenses/                 Matt's MIT license
+  settings.snippet.json     deny/ask rules, attribution
+  install.sh                links everything; backs up anything it replaces to ~/.claude/kit-backup-<time>/; never touches settings.json
 ```
-- **Personal skills (linked into `~/.claude/skills/`)** give short names like `/shape`. As a plugin, every name would carry a prefix (`/kit:shape`).
+- A folder without `SKILL.md` is ignored by Claude, so command folders can be linked before they're written.
+- **Names:** `/pr` is reserved by a built-in (a custom one won't load), and `/architect` would replace the built-in Claude Design command. So they are **`/pr`** and **`/architect`**. ([Docs](https://code.claude.com/docs/en/skills.md))
 - **Another account or a friend:** clone the repo and run `install.sh`.
 - **Rule:** the repo holds no secrets.
 
@@ -235,7 +246,7 @@ MCP tools load on demand (tool search), so idle servers cost little context. You
 
 | Feature | Use when | Cost |
 |---|---|---|
-| Subagent | Fresh eyes (plan review in `/design`, two-axis review in `/build`), noisy searches | Same usage limits; extra tokens per agent |
+| Subagent | Fresh eyes (plan review in `/architect`, two-axis review in `/build`), noisy searches | Same usage limits; extra tokens per agent |
 | Agent teams | Skip | Experimental; "significantly more tokens" |
 | Workflows / ultracode | Codebase-wide sweeps, big migrations, only when you ask | Burns usage limits fast |
 
@@ -288,8 +299,8 @@ Each step is one change, done only after your OK.
 | 5 | ~~Branch protection~~ Set aside 14 Dec: not part of the Claude setup | **You**, in GitHub | Free |
 | 5b | Sandbox (optional): `/sandbox` on one repo | Claude, after your OK | Free; network prompts |
 | 6 | ~~Plugin cleanup~~ Done 14 Dec (12 off; vercel and medusa per repo still to do) | Claude, after each OK | Free; less context |
-| 7 | Create the private `claude-kit` repo; copy Matt's skills (hidden, with his LICENSE); write `install.sh`. Claude writes the files locally; you commit and push | You + Claude | Free |
-| 8 | Write the 7 commands one by one, starting with `/build`, then `/ship`, `/fix`, `/shape`, `/design`, `/land`, `/incident`. Try each on a real task before the next | Claude, one at a time | Free; `/design` and `/build` use subagents → more usage |
+| 7 | ~~Copy Matt's skills, write `install.sh`~~ Done 14 Dec | Claude | Free |
+| 8 | Write the 7 commands one by one, starting with `/build`, then `/pr`, `/fix`, `/shape`, `/architect`, `/land`, `/incident`. Try each on a real task before the next | Claude, one at a time | Free; `/architect` and `/build` use subagents → more usage |
 | 9 | Run `install.sh`, then uninstall the Matt plugin | Claude, after your OK | Free |
 | 10 | Repo CLAUDE.md for the main repos | Claude drafts; you commit via PR | Free |
 | 11 | Memory cleanup in repo memories | Claude, after your OK | Free |
