@@ -58,6 +58,8 @@ Then, one round:
 - **Fix yourself:** hard standard violations, clear bugs, security holes, criteria that failed. Commit the fixes and re-verify what they touch.
 - **Ask me:** anything that changes scope, design or a business rule, and judgement calls you'd rather keep.
 
+If the task has a task doc, set its **Status** to `done` and commit that with the work.
+
 ## 6. Report
 
 Keep it short:

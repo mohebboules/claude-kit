@@ -16,7 +16,7 @@ Never merge, approve or close a PR. Never push to `main`. Never force-push.
 - Uncommitted changes: ask what to do with them.
 - Base branch: the repo's default branch (`gh repo view --json defaultBranchRef`). A `hotfix/` branch goes into `main`. If the repo has another integration branch (like `develop`) and it's unclear, ask.
 - Commits since the base (`git log --oneline <base>..HEAD`): if any carries Claude attribution (`Co-Authored-By: Claude`, "Generated with"), stop and tell me.
-- If this branch didn't go through `/build` or `/fix` in this session, say so and ask whether to run `${CLAUDE_SKILL_DIR}/../build/review.md` first.
+- If this branch didn't go through `/build` or `/fix` in this session, say so and ask whether to run `${CLAUDE_SKILL_DIR}/../build/review.md` first. Skip this for a `docs/` branch.
 - If a PR for this branch is already open: skip to step 4.
 
 ## 2. Write the PR
