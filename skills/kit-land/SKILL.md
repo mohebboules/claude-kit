@@ -14,13 +14,13 @@ PR: $ARGUMENTS (empty means the PR for the current branch)
 
 ## 1. Confirm the merge
 
-`gh pr view <pr> --json state,mergedAt,mergeCommit,baseRefName,headRefName,url`. If it isn't merged, stop.
+`gh pr view <pr> --json state,mergedAt,mergeCommit,baseRefName,headRefName,url`. If it isn't merged, stop. Cloud session: `gh api repos/{owner}/{repo}/pulls/<pr>`.
 
 ## 2. Follow the deploy
 
 Find how this repo deploys: its `CLAUDE.md`, `.github/workflows/`, `vercel.json`, and similar files. Then follow it with read-only commands:
 
-- **GitHub Actions:** `gh run list --commit <merge-sha>`, then `gh run watch <run-id>` once, in the background. On failure: `gh run view <run-id> --log-failed`.
+- **GitHub Actions:** `gh run list --commit <merge-sha>`, then `gh run watch <run-id>` once, in the background. On failure: `gh run view <run-id> --log-failed`. Cloud session: `gh api repos/{owner}/{repo}/actions/runs?head_sha=<merge-sha>`, then the jobs and logs endpoints of that run.
 - **Vercel:** `vercel ls` or `vercel inspect <url>` to see the deployment state.
 - **No automatic deploy** (mobile store releases, manual AWS steps): say so and skip to step 4.
 
@@ -32,7 +32,7 @@ Find how this repo deploys: its `CLAUDE.md`, `.github/workflows/`, `vercel.json`
 
 ## 4. Save learnings
 
-- Save only what's non-obvious and useful next time to auto memory: a gotcha, a quirk of this repo or its deploy, a wrong assumption we fixed. One fact per memory. Skip anything the code or git history already shows.
+- Save only what's non-obvious and useful next time to auto memory (project memory in a Claude Project thread): a gotcha, a quirk of this repo or its deploy, a wrong assumption we fixed. One fact per memory. Skip anything the code or git history already shows.
 - A lesson that should be a **rule** belongs in `CLAUDE.md`. Propose the exact line, and don't edit it.
 
 ## 5. Tidy up locally

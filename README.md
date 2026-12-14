@@ -17,6 +17,9 @@ git clone <this repo> ~/Documents/claude-kit
 ```
 Then merge `settings.snippet.json` into `~/.claude/settings.json`.
 
+## Cloud sessions
+Claude Projects and claude.ai/code don't read `~/.claude/`. There, Claude clones this repo and follows the files directly. The rules for that are in the "Cloud sessions" section of `global/CLAUDE.md`.
+
 ## Rules
 - No secrets in this repo.
 - One change at a time; every change is reviewed before it is committed.

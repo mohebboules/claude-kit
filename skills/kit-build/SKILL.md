@@ -47,6 +47,8 @@ Check every acceptance criterion by running the real thing, locally only:
 
 Never use staging or production. If it needs a secret or env value that isn't set, stop and ask me to set it.
 
+In a cloud session there is no simulator and often no database: run what you can (tests, lint, build), and mark the criteria you couldn't check as **not verified**, with the reason.
+
 For each criterion, note pass or fail and the evidence (the command and a short output, or the screenshot).
 
 ## 5. Review

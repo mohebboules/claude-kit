@@ -67,7 +67,7 @@ Also write `docs/plans/<feature-slug>/README.md`: links to the PRD and ADRs, the
 The seams agreed for tests, or "None: no real logic". `/kit-build` writes tests only here.
 
 ## Verify by
-How to check it locally: API calls, browser, or iOS simulator.
+How to check it locally: API calls, browser, or iOS simulator. Say which checks need a local machine; a cloud session can't run them.
 
 </task-template>
 
