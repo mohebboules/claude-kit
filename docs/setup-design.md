@@ -198,7 +198,7 @@ A plugin that is off costs nothing and stays installed. "Off" is the shelf.
 
 | Group | Plugins | How |
 |---|---|---|
-| Always on | code-review, security-guidance, typescript-lsp, context7, feature-dev, mattpocock-skills (until copied) | User level |
+| Always on | code-review, security-guidance, typescript-lsp, context7, feature-dev | User level (mattpocock-skills uninstalled 14 Dec after copying) |
 | On in one repo | vercel, medusa-dev | `claude plugin enable <id> --scope local` inside the repo. Writes the gitignored `.claude/settings.local.json`; overrides user "off". Desktop worktrees read the main checkout's settings |
 | Shelf | figma, design-research, design, marketing, superpowers, claude-mem, codex, example-skills, ui-ux-pro-max, andrej-karpathy-skills, warp | Off. Need one: **+ → Plugins** in the session (reloads at once), or `claude plugin enable <id>` then `/reload-plugins`. It stays on everywhere until you turn it off |
 
@@ -302,7 +302,7 @@ Each step is one change, done only after your OK.
 | 7 | ~~Copy Matt's skills, write `install.sh`~~ Done 14 Dec | Claude | Free |
 | 8 | ~~Write the commands~~ Done 14 Dec: `/kit-shape`, `/kit-architect`, `/kit-build`, `/kit-pr`, `/kit-land`, `/kit-fix`. `/kit-incident` deferred to after step 12. Try the flow on a real task | Claude | Plan usage; `/kit-architect` and `/kit-build` use subagents |
 | 9 | ~~Run `install.sh`, uninstall the Matt plugin~~ Done 14 Dec. Re-run `install.sh` after adding a new skill folder | Claude | Free |
-| 10 | Repo CLAUDE.md for the main repos | Claude drafts; you commit via PR | Free |
+| 10 | Repo CLAUDE.md: add a short **Workflow** section per repo (base and production branch, deploy, health URLs, how to verify locally). **Later, by you**: each repo's CI/CD differs. Until then the commands ask which branch to use | You, later | Free |
 | 11 | Memory cleanup in repo memories | Claude, after your OK | Free |
 | 12 | Read-only credentials: AWS profile, Cloudflare token, Jira MCP, Grafana MCP | **You** create them | Free |
 | 13 | Morning sweep scheduled task | Separate design | Plan usage |
