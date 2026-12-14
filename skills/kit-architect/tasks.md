@@ -1,6 +1,6 @@
 # Task docs
 
-Adapted from Matt Pocock's `to-tickets` skill (MIT, see `licenses/`). Used by `/architect`.
+Adapted from Matt Pocock's `to-tickets` skill (MIT, see `licenses/`). Used by `/kit-architect`.
 
 Break the agreed design into **tasks**: tracer-bullet vertical slices, each declaring the tasks that **block** it. Tasks are local markdown files. Jira only when I ask.
 
@@ -64,7 +64,7 @@ Also write `docs/plans/<feature-slug>/README.md`: links to the PRD and ADRs, the
 - [ ] Criterion 2
 
 ## Test seams
-The seams agreed for tests, or "None: no real logic". `/build` writes tests only here.
+The seams agreed for tests, or "None: no real logic". `/kit-build` writes tests only here.
 
 ## Verify by
 How to check it locally: API calls, browser, or iOS simulator.

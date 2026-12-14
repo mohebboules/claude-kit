@@ -1,11 +1,11 @@
 ---
-name: land
+name: kit-land
 description: After I merge a PR: follow the deploy read-only, check health, save learnings, tidy the local branch.
 argument-hint: "[PR number; default: this branch's PR]"
 disable-model-invocation: true
 ---
 
-# /land
+# /kit-land
 
 I've merged a PR. Follow it into production and close the loop.
 **Read-only everywhere outside this repo.** Never re-run, cancel, redeploy, promote or roll back anything, and never change a setting. If something needs action, tell me the exact command and I run it.
@@ -28,7 +28,7 @@ Find how this repo deploys: its `CLAUDE.md`, `.github/workflows/`, `vercel.json`
 
 - Use the health URL and checks from the repo's `CLAUDE.md`. If there are none, ask me once for the URL and suggest adding it to `CLAUDE.md`.
 - `GET` requests only. Compare against before the deploy where you can: status, version or commit, response time.
-- If it's failing or degraded: show the evidence, the likely cause in this PR, and the exact rollback or fix I could run. Then stop. A follow-up fix goes through `/fix hotfix`.
+- If it's failing or degraded: show the evidence, the likely cause in this PR, and the exact rollback or fix I could run. Then stop. A follow-up fix goes through `/kit-fix hotfix`.
 
 ## 4. Save learnings
 
@@ -45,4 +45,4 @@ Find how this repo deploys: its `CLAUDE.md`, `.github/workflows/`, `vercel.json`
 1. PR, merge commit, deploy status (with link).
 2. Health: pass or fail, with the evidence.
 3. Learnings saved, and any rule proposed for `CLAUDE.md`.
-4. Next: if `docs/plans/<feature>/` has tasks whose blockers are all done, name the next one: `/build <NN>`.
+4. Next: if `docs/plans/<feature>/` has tasks whose blockers are all done, name the next one: `/kit-build <NN>`.

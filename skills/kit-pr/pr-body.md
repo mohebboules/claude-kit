@@ -1,6 +1,6 @@
 # PR body
 
-Adapted from Matt Pocock's `pr` skill (MIT, see `licenses/`). The Summary visuals come from Dex Horthy's `show-me` skill (see `pr-body-CREDITS.md`). Used by `/pr`.
+Adapted from Matt Pocock's `pr` skill (MIT, see `licenses/`). The Summary visuals come from Dex Horthy's `show-me` skill (see `pr-body-CREDITS.md`). Used by `/kit-pr`.
 
 If the repo has a PR template (`.github/pull_request_template.md` or `.github/PULL_REQUEST_TEMPLATE/`), fill that instead and put the sections below inside it.
 

@@ -1,13 +1,13 @@
 ---
-name: pr
+name: kit-pr
 description: Push the current branch, open its PR, then follow CI and review comments.
 argument-hint: "[draft]"
 disable-model-invocation: true
 ---
 
-# /pr
+# /kit-pr
 
-Running `/pr` is my OK to push this branch once and open one PR for it. Every later push needs my OK again.
+Running `/kit-pr` is my OK to push this branch once and open one PR for it. Every later push needs my OK again.
 Never merge, approve or close a PR. Never push to `main`. Never force-push.
 
 ## 1. Check
@@ -16,13 +16,13 @@ Never merge, approve or close a PR. Never push to `main`. Never force-push.
 - Uncommitted changes: ask what to do with them.
 - Base branch: the repo's default branch (`gh repo view --json defaultBranchRef`). A `hotfix/` branch goes into `main`. If the repo has another integration branch (like `develop`) and it's unclear, ask.
 - Commits since the base (`git log --oneline <base>..HEAD`): if any carries Claude attribution (`Co-Authored-By: Claude`, "Generated with"), stop and tell me.
-- If this branch didn't go through `/build` or `/fix` in this session, say so and ask whether to run `${CLAUDE_SKILL_DIR}/../build/review.md` first. Skip this for a `docs/` branch.
+- If this branch didn't go through `/kit-build` or `/kit-fix` in this session, say so and ask whether to run `${CLAUDE_SKILL_DIR}/../kit-build/review.md` first. Skip this for a `docs/` branch.
 - If a PR for this branch is already open: skip to step 4.
 
 ## 2. Write the PR
 
 - **Title:** conventional and short, like `feat: add health check endpoint`.
-- **Body:** follow `${CLAUDE_SKILL_DIR}/pr-body.md`. Take the evidence from the `/build` or `/fix` report.
+- **Body:** follow `${CLAUDE_SKILL_DIR}/pr-body.md`. Take the evidence from the `/kit-build` or `/kit-fix` report.
 - No attribution and no session links.
 
 ## 3. Push and open

@@ -1,13 +1,13 @@
 ---
-name: shape
+name: kit-shape
 description: Turn rough ideas into a short, frozen PRD: organize, critique, grill me on business choices, write the PRD.
 argument-hint: "<rough notes, or a path to them>"
 disable-model-invocation: true
 ---
 
-# /shape
+# /kit-shape
 
-Turn my rough idea into a short PRD I freeze. Business choices only: technical options wait for `/architect`.
+Turn my rough idea into a short PRD I freeze. Business choices only: technical options wait for `/kit-architect`.
 Never write code here. Never write to Jira or Drive.
 
 My notes: $ARGUMENTS
@@ -37,9 +37,9 @@ When the grilling is done, write the PRD with `${CLAUDE_SKILL_DIR}/prd.md`. Show
 
 ## 4. Save
 
-- **Branch:** on `main` in a product repo, create `docs/<feature-slug>`. Otherwise stay on the current branch. `/architect` adds the ADR and task docs to the same branch, and `/pr` sends them for review.
+- **Branch:** on `main` in a product repo, create `docs/<feature-slug>`. Otherwise stay on the current branch. `/kit-architect` adds the ADR and task docs to the same branch, and `/kit-pr` sends them for review.
 - **Personal repo:** save to `docs/prd/<feature-slug>.md` and commit it (`docs: add <feature> PRD`).
-- **Work repo:** the PRD lives in Google Drive. Save it to `$TMPDIR/<feature-slug>-prd.md` and give me the path. I put it in Drive and give you the link for `/architect`. If `GLOSSARY.md` changed, commit that.
+- **Work repo:** the PRD lives in Google Drive. Save it to `$TMPDIR/<feature-slug>-prd.md` and give me the path. I put it in Drive and give you the link for `/kit-architect`. If `GLOSSARY.md` changed, commit that.
 - If it's unclear whether the repo is work or personal, ask.
 
 ## 5. Report
@@ -47,4 +47,4 @@ When the grilling is done, write the PRD with `${CLAUDE_SKILL_DIR}/prd.md`. Show
 1. The PRD's path or Drive placeholder, and its status.
 2. The decisions made, one line each.
 3. Open questions, if any.
-4. `Next: /architect when ready.`
+4. `Next: /kit-architect when ready.`

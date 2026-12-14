@@ -12,7 +12,7 @@ Docs were checked on 14 Dec 2026. Links are at the end. Items marked *(unverifie
 2. **The rules that matter are enforced, not just hoped for:**
    - permission rules on your Mac;
    - branch protection on GitHub, the only thing that also stops cloud sessions and people.
-3. **You use 7 commands of your own**: `/shape`, `/architect`, `/build`, `/pr`, `/land`, `/fix`, `/incident`. They run Matt Pocock's skills inside, copied as hidden helpers, and live in a private repo `claude-kit` that you can share.
+3. **You use 6 commands of your own** (all start with `/kit-`; `/kit-incident` deferred): `/kit-shape`, `/kit-architect`, `/kit-build`, `/kit-pr`, `/kit-land`, `/kit-fix`. They run Matt Pocock's skills inside, copied as hidden helpers, and live in a private repo `claude-kit` that you can share.
 4. **One session per task.** Worktrees for parallel tasks. Claude Projects later: personal projects first, work repos after the GitHub security review.
 5. **Prefer CLIs with read-only credentials over MCP.** Use MCP only for Jira and Grafana, with read scopes.
 
@@ -59,29 +59,29 @@ All 7 are **manual only** (`disable-model-invocation: true`): Claude never start
 
 | Command | When | What it does inside | Stops for you |
 |---|---|---|---|
-| `/shape` | New idea | Organizes and critiques your notes (incl. "don't build it") → grills you on business choices only (Matt `grilling` + `domain-modeling`) → one-page PRD (`shape/prd.md`, max 7 user stories, no technical choices) → frozen. Branch `docs/<feature>`. Personal: `docs/prd/` committed. Work: PRD file handed to you for Drive | Every business choice; PRD sign-off |
-| `/architect` | PRD frozen | Reads code and ADRs → 2–3 options (effort, running cost, lock-in, security, fit) + my pick → you choose → `grilling` on remaining technical decisions → ADRs (`docs/adr/`) → draft tasks with test seams → fresh reviewer subagent; Claude fixes what it agrees with → you approve → task docs in `docs/plans/<feature>/` (README + one file per task: criteria, seams, verify-by) → commit on `docs/<feature>` | Option choice; money decisions; reviewer points it can't settle; plan approval |
-| `/build <task>` | Starting a task | Task = number (`docs/plans/*/NN-*.md`), path or description → feature branch if on `main` → implement (tests via `tdd` only at agreed seams) → local commits, no attribution → verify each acceptance criterion locally (curl / browser pane or Playwright / iOS simulator; 1–3 screenshots) → review: 3 parallel subagents (Standards incl. your CLAUDE.md rules, Spec, Risk = bugs + security) → fixes obvious issues → report | Unagreed seams; decisions found during build or review; final report |
-| `/pr` | You're happy with the report | Checks branch, base and commits (no attribution) → PR body (Matt `pr` template, or the repo's own template) with evidence → push once + `gh pr create` (`/pr draft` for a draft) → desktop app watches CI and comments → fixes CI failures and obvious comments locally | Every later push; comments it doesn't agree with; never replies on GitHub |
-| `/land` | After **you** merge | Confirms the merge → follows the deploy read-only (GitHub Actions, Vercel; says so when there is no auto deploy) → `GET`-only health check (URL from the repo's CLAUDE.md) → saves non-obvious learnings to auto memory, proposes rules for CLAUDE.md → switches to base, pulls, `git branch -d` → names the next unblocked task | Any failure: evidence + the exact command for you to run; never acts on prod |
-| `/fix` | Bug; `/fix hotfix <bug>` for prod | Branch (`fix/` or, for hotfix, `hotfix/` from latest `origin/main`) → diagnose locally with `diagnosing-bugs` (prod/staging read-only) → root cause + proposed fix → smallest fix, regression test only at a correct seam → verify and review as in `/build` → report | Root cause before fixing (skipped for obvious one-liners); final report |
-| `/incident` | Something wrong in prod | Read-only investigation → timeline file → postmortem draft | Any action beyond reading |
+| `/kit-shape` | New idea | Organizes and critiques your notes (incl. "don't build it") → grills you on business choices only (Matt `grilling` + `domain-modeling`) → one-page PRD (`shape/prd.md`, max 7 user stories, no technical choices) → frozen. Branch `docs/<feature>`. Personal: `docs/prd/` committed. Work: PRD file handed to you for Drive | Every business choice; PRD sign-off |
+| `/kit-architect` | PRD frozen | Reads code and ADRs → 2–3 options (effort, running cost, lock-in, security, fit) + my pick → you choose → `grilling` on remaining technical decisions → ADRs (`docs/adr/`) → draft tasks with test seams → fresh reviewer subagent; Claude fixes what it agrees with → you approve → task docs in `docs/plans/<feature>/` (README + one file per task: criteria, seams, verify-by) → commit on `docs/<feature>` | Option choice; money decisions; reviewer points it can't settle; plan approval |
+| `/kit-build <task>` | Starting a task | Task = number (`docs/plans/*/NN-*.md`), path or description → feature branch if on `main` → implement (tests via `tdd` only at agreed seams) → local commits, no attribution → verify each acceptance criterion locally (curl / browser pane or Playwright / iOS simulator; 1–3 screenshots) → review: 3 parallel subagents (Standards incl. your CLAUDE.md rules, Spec, Risk = bugs + security) → fixes obvious issues → report | Unagreed seams; decisions found during build or review; final report |
+| `/kit-pr` | You're happy with the report | Checks branch, base and commits (no attribution) → PR body (Matt `pr` template, or the repo's own template) with evidence → push once + `gh pr create` (`/kit-pr draft` for a draft) → desktop app watches CI and comments → fixes CI failures and obvious comments locally | Every later push; comments it doesn't agree with; never replies on GitHub |
+| `/kit-land` | After **you** merge | Confirms the merge → follows the deploy read-only (GitHub Actions, Vercel; says so when there is no auto deploy) → `GET`-only health check (URL from the repo's CLAUDE.md) → saves non-obvious learnings to auto memory, proposes rules for CLAUDE.md → switches to base, pulls, `git branch -d` → names the next unblocked task | Any failure: evidence + the exact command for you to run; never acts on prod |
+| `/kit-fix` | Bug; `/kit-fix hotfix <bug>` for prod | Branch (`fix/` or, for hotfix, `hotfix/` from latest `origin/main`) → diagnose locally with `diagnosing-bugs` (prod/staging read-only) → root cause + proposed fix → smallest fix, regression test only at a correct seam → verify and review as in `/kit-build` → report | Root cause before fixing (skipped for obvious one-liners); final report |
+| `/kit-incident` | Something wrong in prod | **Deferred (14 Dec)** until read-only credentials exist (step 12): an investigation would otherwise run on your admin logins. Until then: a plain session, "investigate, read only", plus `diagnosing-bugs` | — |
 
-Use Matt's skills directly only for these: `/research` (spike, findings in markdown) and `/handoff` (session too long → fresh session).
+Use Matt's skills directly only for these: `/kit-research` (spike, findings in markdown) and `/kit-handoff` (session too long → fresh session).
 
 Later, when needed: `/jira` (tickets from task docs, only when you say), `/release` (mobile release checklist), `/sweep` (security sweep, separate design).
 
 ### 4.1 A normal day
 - **Morning:** the scheduled sweep report is waiting as a markdown file. Read it.
-- **Planning:** a session in the repo → `/shape` with your rough notes → answer the questions → PRD → `/architect` → pick an option → task docs. Close the session.
-- **Building:** a new session per task (Worktree toggle on for parallel tasks) → `/build 01` → read the report and screenshots → "change X", or `/pr`.
-- **Later:** CI fails or a reviewer comments → in the same session, "fix the CI failure". You merge on GitHub → `/land`.
-- **Interrupted by a bug:** new session → `/fix`. The feature session stays clean.
+- **Planning:** a session in the repo → `/kit-shape` with your rough notes → answer the questions → PRD → `/kit-architect` → pick an option → task docs. Close the session.
+- **Building:** a new session per task (Worktree toggle on for parallel tasks) → `/kit-build 01` → read the report and screenshots → "change X", or `/kit-pr`.
+- **Later:** CI fails or a reviewer comments → in the same session, "fix the CI failure". You merge on GitHub → `/kit-land`.
+- **Interrupted by a bug:** new session → `/kit-fix`. The feature session stays clean.
 
 ### 4.2 Example: auth for a new project
-1. `/shape`: you decide on social login, MFA, session length, recovery. PRD out.
-2. `/architect`: for example NestJS JWT + refresh vs Cognito vs Clerk on cost, lock-in and effort → you pick → ADR → plan review → 4–6 task docs.
-3. Per task, in a new session: `/build 01` → `/pr` → you merge → `/land`.
+1. `/kit-shape`: you decide on social login, MFA, session length, recovery. PRD out.
+2. `/kit-architect`: for example NestJS JWT + refresh vs Cognito vs Clerk on cost, lock-in and effort → you pick → ADR → plan review → 4–6 task docs.
+3. Per task, in a new session: `/kit-build 01` → `/kit-pr` → you merge → `/kit-land`.
 
 ---
 
@@ -110,19 +110,19 @@ Dropped: improve-codebase-architecture (no command uses it; add it later if want
 claude-kit/
   global/CLAUDE.md          → linked to ~/.claude/CLAUDE.md
   skills/                   → each folder linked to ~/.claude/skills/<name>
-    shape/      spec.md         (+ SKILL.md in step 8)
-    architect/  tickets.md
-    build/      implement.md  review.md
-    pr/         pr-body.md
-    land/ fix/ incident/        (step 8)
+    kit-shape/      SKILL.md  prd.md
+    kit-architect/  SKILL.md  tasks.md
+    kit-build/      SKILL.md  review.md
+    kit-pr/         SKILL.md  pr-body.md
+    kit-land/  kit-fix/       SKILL.md
     grilling/ domain-modeling/ tdd/ diagnosing-bugs/ codebase-design/   (hidden)
-    research/ handoff/          (manual)
+    kit-research/ kit-handoff/  (manual)
   licenses/                 Matt's MIT license
   settings.snippet.json     deny/ask rules, attribution
   install.sh                links everything; backs up anything it replaces to ~/.claude/kit-backup-<time>/; never touches settings.json
 ```
 - A folder without `SKILL.md` is ignored by Claude, so command folders can be linked before they're written.
-- **Names:** `/pr` is reserved by a built-in (a custom one won't load), and `/architect` would replace the built-in Claude Design command. So they are **`/pr`** and **`/architect`**. ([Docs](https://code.claude.com/docs/en/skills.md))
+- **Names:** all commands start with `kit-` (decided 14 Dec), so typing `/kit` lists them together. Avoided: `/ship` is reserved by a built-in (a custom one won't load), `/design` would replace the built-in Claude Design command, and `code-review` would replace the built-in `/code-review`. ([Docs](https://code.claude.com/docs/en/skills.md))
 - **Another account or a friend:** clone the repo and run `install.sh`.
 - **Rule:** the repo holds no secrets.
 
@@ -171,7 +171,7 @@ What replaced them:
 
 ## 7. Sessions in the desktop app
 
-- **One session per task.** Not one long session for incident, planning and debugging together. Use `/handoff` when a session gets long.
+- **One session per task.** Not one long session for incident, planning and debugging together. Use `/kit-handoff` when a session gets long.
 - **Worktree toggle** for parallel tasks in one repo. Each gets its own branch and folder under `.claude/worktrees/`.
 - **`/btw` side chat** (Cmd+;) for a quick question that shouldn't pollute the task.
 - **Side sessions:** Claude can start, message and read other local sessions. Use this for spin-off work ("also fix X") so the main task stays clean.
@@ -246,7 +246,7 @@ MCP tools load on demand (tool search), so idle servers cost little context. You
 
 | Feature | Use when | Cost |
 |---|---|---|
-| Subagent | Fresh eyes (plan review in `/architect`, two-axis review in `/build`), noisy searches | Same usage limits; extra tokens per agent |
+| Subagent | Fresh eyes (plan review in `/kit-architect`, two-axis review in `/kit-build`), noisy searches | Same usage limits; extra tokens per agent |
 | Agent teams | Skip | Experimental; "significantly more tokens" |
 | Workflows / ultracode | Codebase-wide sweeps, big migrations, only when you ask | Burns usage limits fast |
 
@@ -300,7 +300,7 @@ Each step is one change, done only after your OK.
 | 5b | Sandbox (optional): `/sandbox` on one repo | Claude, after your OK | Free; network prompts |
 | 6 | ~~Plugin cleanup~~ Done 14 Dec (12 off; vercel and medusa per repo still to do) | Claude, after each OK | Free; less context |
 | 7 | ~~Copy Matt's skills, write `install.sh`~~ Done 14 Dec | Claude | Free |
-| 8 | `/build`, `/pr`, `/fix`, `/shape`, `/architect`, `/land` written 14 Dec. Write the 7 commands one by one, starting with `/build`, then `/pr`, `/fix`, `/shape`, `/architect`, `/land`, `/incident`. Try each on a real task before the next | Claude, one at a time | Free; `/architect` and `/build` use subagents → more usage |
+| 8 | ~~Write the commands~~ Done 14 Dec: `/kit-shape`, `/kit-architect`, `/kit-build`, `/kit-pr`, `/kit-land`, `/kit-fix`. `/kit-incident` deferred to after step 12. Try the flow on a real task | Claude | Plan usage; `/kit-architect` and `/kit-build` use subagents |
 | 9 | ~~Run `install.sh`, uninstall the Matt plugin~~ Done 14 Dec. Re-run `install.sh` after adding a new skill folder | Claude | Free |
 | 10 | Repo CLAUDE.md for the main repos | Claude drafts; you commit via PR | Free |
 | 11 | Memory cleanup in repo memories | Claude, after your OK | Free |

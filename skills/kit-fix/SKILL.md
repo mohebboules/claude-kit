@@ -1,11 +1,11 @@
 ---
-name: fix
-description: Fix one bug: diagnose, agree the root cause, fix, verify, review, report. Use `/fix hotfix <bug>` for production.
+name: kit-fix
+description: Fix one bug: diagnose, agree the root cause, fix, verify, review, report. Use `/kit-fix hotfix <bug>` for production.
 argument-hint: "[hotfix] <bug description, error, or issue link>"
 disable-model-invocation: true
 ---
 
-# /fix
+# /kit-fix
 
 Fix one bug, then stop with a report. Never push, open a PR or merge.
 Stop and ask me the moment a decision is mine. Don't guess.
@@ -39,8 +39,8 @@ Then wait for my OK. If the cause is obvious and the fix is a one-liner, say so 
 
 ## 4. Verify and review
 
-- Verify as in step 4 of `${CLAUDE_SKILL_DIR}/../build/SKILL.md`: the original symptom is gone, and nothing around it broke.
-- Review with `${CLAUDE_SKILL_DIR}/../build/review.md`, using the start point as the fixed point and the bug description as the spec.
+- Verify as in step 4 of `${CLAUDE_SKILL_DIR}/../kit-build/SKILL.md`: the original symptom is gone, and nothing around it broke.
+- Review with `${CLAUDE_SKILL_DIR}/../kit-build/review.md`, using the start point as the fixed point and the bug description as the spec.
 - Fix obvious findings yourself. Ask me about the rest.
 
 ## 5. Report
@@ -49,4 +49,4 @@ Then wait for my OK. If the cause is obvious and the fix is a one-liner, say so 
 2. **Evidence:** red before the fix, green after.
 3. **Review:** what you fixed, and the open findings.
 4. **Hotfix only:** if the repo has another long-lived branch (like `develop`), say it needs this fix too once it's merged.
-5. `Next: /pr when ready.`
+5. `Next: /kit-pr when ready.`

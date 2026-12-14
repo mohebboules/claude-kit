@@ -1,13 +1,13 @@
 ---
-name: architect
+name: kit-architect
 description: Turn a frozen PRD into a design: options and trade-offs, my choice, ADR, independent plan review, task docs.
 argument-hint: "<PRD path, or paste the PRD>"
 disable-model-invocation: true
 ---
 
-# /architect
+# /kit-architect
 
-Turn a frozen PRD into an agreed design and task docs that `/build` (or a developer) can pick up.
+Turn a frozen PRD into an agreed design and task docs that `/kit-build` (or a developer) can pick up.
 Never write code here. Never write to Jira or Drive.
 Decisions that cost money (a paid service, a bigger plan, new infrastructure) are mine: give the cost and wait.
 
@@ -61,7 +61,7 @@ Iterate until I approve.
 
 ## 8. Write and commit
 
-- **Branch:** on `main` in a product repo, create `docs/<feature-slug>`. If `/shape` already made one, stay on it.
+- **Branch:** on `main` in a product repo, create `docs/<feature-slug>`. If `/kit-shape` already made one, stay on it.
 - Write the task docs with step 5 of `${CLAUDE_SKILL_DIR}/tasks.md`.
 - Commit the ADRs and plan: `docs: add <feature> design and plan`.
 
@@ -70,4 +70,4 @@ Iterate until I approve.
 1. ADRs written, one line each.
 2. Tasks: number, title, blocked by. Say which can run in parallel, and which suit a developer.
 3. Anything still open.
-4. `Next: /pr to send the plan for review. After you merge it: /build 01.`
+4. `Next: /kit-pr to send the plan for review. After you merge it: /kit-build 01.`

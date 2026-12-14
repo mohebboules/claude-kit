@@ -1,11 +1,11 @@
 ---
-name: build
+name: kit-build
 description: Build one task end to end: implement, commit locally, verify, review, report.
 argument-hint: "<task number, task doc path, or short description>"
 disable-model-invocation: true
 ---
 
-# /build
+# /kit-build
 
 Build one task, then stop with a report. Never push, open a PR or merge.
 Stop and ask me the moment a decision is mine (scope, design, a business rule). Don't guess.
@@ -68,4 +68,4 @@ Keep it short:
 2. **Criteria:** each one ✅ or ❌, with its evidence.
 3. **Review:** what you fixed, then the open findings that need me.
 4. **Decisions for me**, if any.
-5. `Next: /pr when ready.`
+5. `Next: /kit-pr when ready.`

@@ -1,6 +1,6 @@
 # Review
 
-Adapted from Matt Pocock's `code-review` skill (MIT, see `licenses/`). Used by `/build` and `/fix`.
+Adapted from Matt Pocock's `code-review` skill (MIT, see `licenses/`). Used by `/kit-build` and `/kit-fix`.
 
 Three-axis review of the diff between `HEAD` and a fixed point:
 
