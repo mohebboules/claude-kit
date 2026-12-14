@@ -5,7 +5,7 @@ This repo is the source of truth. `~/.claude/` links to it.
 
 ## Contents
 - `docs/setup-design.md` — the design: what goes where, setup order, costs.
-- `CLAUDE.md` — global rules. Linked to `~/.claude/CLAUDE.md`. *(not yet)*
+- `global/CLAUDE.md` — global rules. Linked to `~/.claude/CLAUDE.md`. (Not at the repo root, so it doesn't load twice when working in this repo.)
 - `settings.snippet.json` — attribution, permission rules, hooks to merge into `~/.claude/settings.json`. *(not yet)*
 - `hooks/` — guard scripts. Linked to `~/.claude/hooks/`. *(not yet)*
 - `skills/` — `/shape`, `/design`, `/build`, `/ship`, `/land`, `/fix`, `/incident`, plus Matt Pocock's skills copied as hidden helpers (MIT). *(not yet)*
