@@ -1,17 +1,16 @@
----
-name: pr
-description: "Use when writing a PR body."
-metadata:
-  credits:
-    skill: show-me
-    author: Dex Horthy
-    organisation: Humanlayer
-    url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
----
+# PR body
+
+Adapted from Matt Pocock's `pr` skill (MIT, see `licenses/`). The Summary visuals come from Dex Horthy's `show-me` skill (see `pr-body-CREDITS.md`). Used by `/pr`.
+
+If the repo has a PR template (`.github/pull_request_template.md` or `.github/PULL_REQUEST_TEMPLATE/`), fill that instead and put the sections below inside it.
 
 Use this template for writing the PR body:
 
 ```markdown
+<one or two sentences: what changed and why>
+
+**Task:** <path to the task doc, if any>
+
 ## Summary
 
 <diagram, diff-sketch, or tree>
@@ -159,7 +158,7 @@ You may use one of these, you may use several, it is unlikely you will use all o
 
 Concrete evidence that the change works. Show a before and after.
 
-Screenshots are S-tier - when the environment is set up for it and the change is visual.
+Screenshots are S-tier - when the environment is set up for it and the change is visual. `gh` can't upload images, so write `<screenshot: path>` where each goes and list the paths in the report; I drag them in.
 
 Execution-based evidence is A-tier. Test results, console output. Show the exact test that now fails and passes, using pseudocode.
 
