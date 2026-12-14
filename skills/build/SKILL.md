@@ -14,7 +14,7 @@ Stop and ask me the moment a decision is mine (scope, design, a business rule). 
 
 The task is: $ARGUMENTS
 
-- A number like `01`: find `docs/plans/*/01-*.md`. If more than one feature matches, ask which.
+- A number like `01`: find `docs/plans/*/01-*.md` in this repo only. If more than one feature matches, ask which. If none, ask.
 - A path: read that file.
 - A description with no task doc: write its acceptance criteria in one short message and wait for my OK before coding.
 - Nothing given: ask.

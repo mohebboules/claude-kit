@@ -301,7 +301,7 @@ Each step is one change, done only after your OK.
 | 6 | ~~Plugin cleanup~~ Done 14 Dec (12 off; vercel and medusa per repo still to do) | Claude, after each OK | Free; less context |
 | 7 | ~~Copy Matt's skills, write `install.sh`~~ Done 14 Dec | Claude | Free |
 | 8 | `/build` written 14 Dec. Write the 7 commands one by one, starting with `/build`, then `/pr`, `/fix`, `/shape`, `/architect`, `/land`, `/incident`. Try each on a real task before the next | Claude, one at a time | Free; `/architect` and `/build` use subagents → more usage |
-| 9 | Run `install.sh`, then uninstall the Matt plugin | Claude, after your OK | Free |
+| 9 | ~~Run `install.sh`, uninstall the Matt plugin~~ Done 14 Dec. Re-run `install.sh` after adding a new skill folder | Claude | Free |
 | 10 | Repo CLAUDE.md for the main repos | Claude drafts; you commit via PR | Free |
 | 11 | Memory cleanup in repo memories | Claude, after your OK | Free |
 | 12 | Read-only credentials: AWS profile, Cloudflare token, Jira MCP, Grafana MCP | **You** create them | Free |
