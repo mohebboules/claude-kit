@@ -1,3 +1,63 @@
 {
-  "attribution": false
+  "attribution": false,
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Read(!.env.sample)",
+      "Read(*.pem)",
+      "Read(*.p8)",
+      "Read(*.p12)",
+      "Read(*.key)",
+      "Read(*.keystore)",
+      "Read(*.jks)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/credentials)",
+      "Read(~/.netrc)",
+      "Read(~/.config/gh/hosts.yml)",
+      "Read(~/Library/Application Support/com.vercel.cli/**)",
+      "Read(~/Library/Preferences/.wrangler/**)",
+      "Read(~/Documents/kiroDev/keys/**)",
+
+      "Bash(gh pr merge *)",
+      "Bash(git merge *)",
+      "Bash(git push --force*)",
+      "Bash(git push -f *)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f)",
+      "Bash(git push * main)",
+      "Bash(git push * master)",
+      "Bash(git push * HEAD:main)",
+
+      "Bash(vercel)",
+      "Bash(vercel --prod*)",
+      "Bash(vercel deploy *)",
+      "Bash(vercel promote *)",
+      "Bash(vercel rollback *)",
+      "Bash(vercel env *)",
+      "Bash(vercel remove *)",
+      "Bash(vercel rm *)",
+      "Bash(wrangler deploy *)",
+      "Bash(wrangler publish *)",
+      "Bash(wrangler delete *)",
+      "Bash(wrangler secret *)",
+      "Bash(gh secret *)",
+      "Bash(gh variable set *)",
+      "Bash(gh repo edit *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh release delete *)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr review *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh issue create *)",
+      "Bash(gh issue comment *)",
+      "Bash(gh issue close *)",
+      "Bash(gh api *)",
+      "Bash(vercel firewall *)"
+    ]
+  }
 }
