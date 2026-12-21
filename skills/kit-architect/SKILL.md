@@ -1,6 +1,6 @@
 ---
 name: kit-architect
-description: Turn a frozen PRD into a design: options and trade-offs, my choice, ADR, independent plan review, task docs.
+description: "Turn a frozen PRD into a design: options and trade-offs, my choice, ADR, independent plan review, task docs."
 argument-hint: "<PRD path, or paste the PRD>"
 disable-model-invocation: true
 ---

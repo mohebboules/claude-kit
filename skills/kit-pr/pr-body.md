@@ -19,6 +19,8 @@ Use this template for writing the PR body:
 
 - **Before:** <screenshot/output/failing test run>
   **After:** <screenshot/output/passing test run>
+- **Ran:** <tests, lint and local checks, with results>
+- **Not checked:** <what, and why; or "nothing">
 
 ## Merge Danger
 

@@ -24,7 +24,7 @@ Break the work into **tracer bullet** tasks.
 
 - Each slice cuts a narrow but COMPLETE path through every layer (schema, API, UI, tests): vertical, NOT a horizontal slice of one layer
 - A completed slice is demoable or verifiable on its own
-- Each slice is sized to fit in a single fresh context window
+- Each slice is sized to fit in a single fresh context window and one small PR
 - Any prefactoring should be done first
 
 </vertical-slice-rules>
@@ -47,7 +47,9 @@ The caller decides when to ask me about granularity, blocking edges, and merging
 
 Write one file per task under `docs/plans/<feature-slug>/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Use the template below: one task per file, never a combined file.
 
-Also write `docs/plans/<feature-slug>/README.md`: links to the PRD and ADRs, then the task list with each task's blockers, and which tasks can run in parallel.
+Also write `docs/plans/<feature-slug>/README.md`: links to the PRD and ADRs, then the task list with each task's blockers, and which tasks can run in parallel. Add a **Decisions** section that lists every decision for the feature in one line each, linking the PRD or ADR when it's explained there.
+
+No ticket keys or PR numbers in any of these files: tickets link here, not the other way round.
 
 <task-template>
 

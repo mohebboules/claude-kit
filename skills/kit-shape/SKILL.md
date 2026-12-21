@@ -1,6 +1,6 @@
 ---
 name: kit-shape
-description: Turn rough ideas into a short, frozen PRD: organize, critique, grill me on business choices, write the PRD.
+description: "Turn rough ideas into a short, frozen PRD: organize, critique, grill me on business choices, write the PRD."
 argument-hint: "<rough notes, or a path to them>"
 disable-model-invocation: true
 ---

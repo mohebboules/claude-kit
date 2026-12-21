@@ -2,7 +2,7 @@
 
 Adapted from Matt Pocock's `to-spec` skill (MIT, see `licenses/`). Shortened: business decisions only. Technical choices, seams and tests belong to `/kit-architect`.
 
-Use the domain words from `GLOSSARY.md`. Keep the whole PRD to about one page. No file paths, no code.
+Use the domain words from `GLOSSARY.md`. Keep the whole PRD to about one page. No file paths, no code, no ticket keys or PR numbers.
 
 ```markdown
 # <Feature name>

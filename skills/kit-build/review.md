@@ -1,6 +1,6 @@
 # Review
 
-Adapted from Matt Pocock's `code-review` skill (MIT, see `licenses/`). Used by `/kit-build` and `/kit-fix`.
+Adapted from Matt Pocock's `code-review` skill (MIT, see `licenses/`). Used by `/kit-build`, `/kit-fix` and `/kit-pr`.
 
 Three-axis review of the diff between `HEAD` and a fixed point:
 
@@ -9,6 +9,10 @@ Three-axis review of the diff between `HEAD` and a fixed point:
 - **Risk**: bugs and security holes the other two axes don't look for.
 
 Each axis runs as a **parallel sub-agent** so they don't pollute each other's context, then the findings are put side by side.
+
+Sub-agents only read. Put this in every prompt: "Read only. Don't run builds, tests, linters or apps, and don't change files."
+
+**Update to an open PR:** don't run the full review again. Spawn one fresh sub-agent on the new commits only (fixed point: the last pushed commit) with all three briefs from step 4 and the same spec, then aggregate as usual.
 
 ## Process
 
@@ -24,7 +28,7 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 Look for the originating spec, in this order:
 
-1. The task doc the caller passed.
+1. The task doc or approved brief the caller passed.
 2. A task doc under `docs/plans/<feature>/` matching the branch name or feature, plus its PRD (`docs/prd/`) and ADRs (`docs/adr/`).
 3. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
@@ -60,7 +64,7 @@ Issue all sub-agent calls together, in the foreground, and aggregate the reports
 
 - The full diff command and commit list.
 - The list of standards-source files you found in step 3, **plus the smell baseline from step 3** pasted in full (the sub-agent has no other access to it).
-- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
+- The brief: "Report, per file/hunk where relevant, (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Distinguish hard violations from judgement calls: documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Also flag excess: tests that protect no real logic, and comments that only narrate the code. Skip anything tooling enforces. Under 400 words."
 
 **Spec sub-agent prompt** should include:
 
