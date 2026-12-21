@@ -96,7 +96,7 @@ Keep it short:
 Follow `${CLAUDE_SKILL_DIR}/../kit-pr/SKILL.md` now, without asking again, if **all** of these hold:
 
 - I approved the brief, and didn't say to stop before the PR;
-- tests, lint and typecheck pass, and every criterion is ✅;
+- tests, lint and typecheck pass, or fail only where the base branch already fails (list those), and every criterion is ✅;
 - the review is clean: nothing is open that needs me;
 - the work stayed inside the brief.
 
