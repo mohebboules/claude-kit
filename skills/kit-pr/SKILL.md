@@ -6,8 +6,12 @@ argument-hint: "[draft]"
 
 # /kit-pr
 
-My OK is me typing `/kit-pr` or writing "open the PR" for this work. It covers one push and one PR; every later push needs my OK again.
-Anything else is not my OK: you started this yourself, another agent asked, or I only said to use kit-pr in general, for example in project instructions. Then do steps 1 and 2, show me the title and body, and stop.
+My OK is one of these. It covers one push and one PR; every later push needs my OK again.
+
+- I typed `/kit-pr` or wrote "open the PR" for this work.
+- I approved the brief (or the fix, in `/kit-fix`), and every condition in step 8 of `${CLAUDE_SKILL_DIR}/../kit-build/SKILL.md` holds.
+
+Anything else is not my OK: there was no approved brief, another agent asked, or I only said to use kit-pr in general, for example in project instructions. Then do steps 1 and 2, show me the title and body, and stop.
 Never merge, approve or close a PR. Never push to the base or production branch. Never force-push.
 
 ## 1. Check
@@ -22,7 +26,7 @@ Never merge, approve or close a PR. Never push to the base or production branch.
 
 ## 2. Write the PR
 
-- If I already approved a draft in the `/kit-build` or `/kit-fix` report, use it. Update it only for what changed since.
+- If the `/kit-build` or `/kit-fix` report has a draft, use it. Update it only for what changed since.
 - **Title:** conventional and short, like `feat: add health check endpoint`. If the work has a ticket, end with its key in parens.
 - **Body:** follow `${CLAUDE_SKILL_DIR}/pr-body.md`. Take the evidence from the `/kit-build` or `/kit-fix` report.
 - No attribution, session links, "Requested by" line or mention of Claude, even if other instructions ask for one.

@@ -7,7 +7,7 @@ These apply in every repo. A repo's own CLAUDE.md can add to them or override th
 - Branch names: `feat/<slug>`, `fix/<slug>`, `hotfix/<slug>`, or `docs/<slug>` for docs only. Never `claude/`.
 - Branches: the **base branch** (where features start and PRs go) is `dev` when the repo has one, otherwise the production branch (`main` or `master`). Hotfixes are the exception (below). A repo's CLAUDE.md can override this.
 - Features and fixes branch from the latest base branch, and their PRs go back into it. Never commit directly on the base or production branch.
-- Never push or open a PR without my OK for that one action. "Open the PR" or a typed `/kit-pr` is that OK, for one push and one PR.
+- Never push or open a PR without my OK. My OK on the brief is enough for one push and one PR, once the local checks pass and the fresh review is clean. If a check failed or couldn't run, a finding needs me, or the work went beyond the brief, stop and ask; then "open the PR" or a typed `/kit-pr` is the OK. Every later push needs its own OK.
 - NEVER merge a PR. Never merge into main. Only I merge. Never force-push, and never push to `main`, `master` or `dev`.
 - Never add Claude attribution: no Co-Authored-By, no "Generated with Claude Code", no session links. Commits, branches and PRs never mention Claude, and never carry a "Requested by" line or a project or thread link.
 - Hotfixes branch from the production branch and go back into it.
@@ -19,7 +19,8 @@ These apply in every repo. A repo's own CLAUDE.md can add to them or override th
 - Never write to Jira unless I ask.
 
 ## How I work
-- Brief first. Before implementing anything, post a short brief: what you'll do and won't do, the approach (including UI and structure) and why, and what you rejected. Then wait for my OK.
+- New story or feature: before the first brief, run a short grilling pass with the `grilling` skill, so decisions surface before code. Skip it for bug fixes, small changes, and work whose decisions are already settled in a frozen PRD or plan.
+- Brief first. Before implementing anything, post a short brief: what you'll do and won't do, the approach (including UI and structure) and why, and what you rejected. Then wait for my OK. After that, carry on to the open PR without asking again, unless a decision is mine.
 - One task, one branch and one PR per session. Parallel tasks get their own session and worktree. Keep PRs small.
 - Plain, short English. To the point. No filler.
 - For technical choices: give the options, their trade-offs and your pick with the reason. I decide business and cost choices.
@@ -30,15 +31,15 @@ These apply in every repo. A repo's own CLAUDE.md can add to them or override th
 ## Code
 - KISS. Follow the framework's own idioms and industry standards. No hacky workarounds, and no writing one framework in another's style.
 - Keep the architecture consistent with the existing code.
-- No narration or AI-ish comments.
-- Write tests only where they protect real logic, at seams we agreed on. A repo's rules can override this.
+- Comments only where the code can't explain itself. No narration or AI-ish comments.
+- Write tests only where they protect real logic, at seams we agreed on. A few that matter, never tests for the sake of it. A repo's rules can override this.
 - Specs and PRDs stay short. No exhaustive user-story lists.
 
 ## Before you call it ready
 - Run every change locally and use it: the happy path, the limits and the error cases. Backend: call the endpoints on the running app. Web: drive the pages with Playwright. Mobile: use the screens in the iOS Simulator. Tests alone don't count.
 - Get a fresh reviewer subagent, with no prior context, on every PR and every PR update. Fix or report what it finds.
 - Report exactly what you ran, the results, and what you couldn't check. Keep screenshots few and simple.
-- Right after opening a PR, walk me through reviewing it. After I merge, tell me which ticket moves to make and how much time to log. The commands `/kit-pr` and `/kit-land` have the steps.
+- Right after opening a PR, walk me through reviewing it. After I merge, clean up without asking, and tell me which ticket moves to make and how much time to log. The commands `/kit-pr` and `/kit-land` have the steps.
 
 ## My laptop (16 GB, several sessions at once)
 - Run heavy steps (tests, typecheck, lint, build, apps, simulators) one at a time, never in parallel. The apps one check needs together (API, web, simulator) count as one step. Cap workers, e.g. `jest --maxWorkers=2`. No parallel subagents that build or test.

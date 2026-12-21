@@ -1,12 +1,12 @@
 ---
 name: kit-fix
-description: "Fix one bug: diagnose, agree the root cause, fix, verify, review, report. `/kit-fix hotfix <bug>` for production. Use only when the user names kit-fix."
+description: "Fix one bug: diagnose, agree the root cause, fix, verify, review, report, open the PR. `/kit-fix hotfix <bug>` for production. Use only when the user names kit-fix."
 argument-hint: "[hotfix] <bug description, error, or issue link>"
 ---
 
 # /kit-fix
 
-Fix one bug, then stop with a report. Never push, open a PR or merge.
+Fix one bug. My OK on the root cause and fix covers everything up to the open PR, on the conditions in step 6. Never merge.
 Stop and ask me the moment a decision is mine. Don't guess.
 
 The bug: $ARGUMENTS
@@ -53,4 +53,7 @@ Then wait for my OK, even for a one-line fix.
 5. **Cleaned up:** what you removed, and what's still there.
 6. **Draft PR:** title and body, written with `${CLAUDE_SKILL_DIR}/../kit-pr/pr-body.md`.
 7. **Hotfix only:** if the repo has another long-lived branch (like `develop`), say it needs this fix too once it's merged.
-8. `Next: "open the PR" or /kit-pr when ready.`
+
+## 6. Open the PR
+
+Same conditions as step 8 of `kit-build`, where the brief is the fix I approved and the criteria are: the symptom is gone, and nothing around it broke. If they all hold, follow `${CLAUDE_SKILL_DIR}/../kit-pr/SKILL.md` without asking again. Otherwise stop, say which one failed, and end with `Next: "open the PR" or /kit-pr when ready.`

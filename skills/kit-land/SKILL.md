@@ -1,6 +1,6 @@
 ---
 name: kit-land
-description: "After the user merges a PR: follow the deploy read-only, check health, save learnings, clean up locally, list ticket moves and time to log. Use only when the user names kit-land."
+description: "After the user merges a PR: follow the deploy read-only, check health, save learnings, clean up locally, list ticket moves and time to log. Use when the user names kit-land, or when a PR this session opened gets merged."
 argument-hint: "[PR number; default: this branch's PR]"
 ---
 
@@ -35,6 +35,8 @@ Find how this repo deploys: its `CLAUDE.md`, `.github/workflows/`, `vercel.json`
 - A lesson that should be a **rule** belongs in `CLAUDE.md`. Propose the exact line, and don't edit it.
 
 ## 5. Clean up locally
+
+Do this without asking, except where a line below says to ask.
 
 - Remove a leftover worktree for this branch if it's clean (never `--force`). Check its ignored files first, as in step 3 of `kit-pr`. If this session runs inside it, leave it; the app handles it.
 - In the main checkout, if the working tree is clean and no other session is using it: switch to the base branch, `git pull --ff-only`, then delete the merged branch with `git branch -d <branch>` (never `-D`). If git refuses, tell me why and leave it.

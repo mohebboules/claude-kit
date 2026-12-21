@@ -1,12 +1,12 @@
 ---
 name: kit-build
-description: "Build one task end to end: brief, implement, commit locally, verify, review, report. Use only when the user names kit-build."
+description: "Build one task end to end: brief, implement, commit locally, verify, review, report, open the PR. Use only when the user names kit-build."
 argument-hint: "<task number, task doc path, or short description>"
 ---
 
 # /kit-build
 
-Build one task, then stop with a report. Never push, open a PR or merge.
+Build one task. My OK on the brief covers everything up to the open PR, on the conditions in step 8. Never merge.
 Stop and ask me the moment a decision is mine (scope, design, a business rule). Don't guess.
 
 ## 1. Load the task and brief me
@@ -22,13 +22,15 @@ State the task title and its acceptance criteria. If its "Blocked by" names a ta
 
 Read the repo's `CLAUDE.md`, `GLOSSARY.md` and the ADRs for the area you'll touch, then the code.
 
+**New story or feature:** before the brief, run a short pass with the `grilling` skill: one or two rounds, only on decisions the docs and code don't settle. Skip it for a small change, or when a frozen PRD or approved plan already settles them.
+
 Then post a short brief and **wait for my OK**, even when there is a task doc:
 
 - what you'll build, and what you won't;
 - the approach and why: UI and UX choices, structure, main files;
 - the alternatives you rejected;
 - open choices, each with your pick;
-- how you'll verify it.
+- how you'll verify it, and the test seams if the task has real logic.
 
 ## 2. Branch
 
@@ -39,7 +41,8 @@ Then post a short brief and **wait for my OK**, even when there is a task doc:
 ## 3. Implement
 
 - Follow the task doc and the existing architecture. Smallest change that meets the criteria.
-- Tests: use the `tdd` skill at the seams the task doc agreed. If it names none and the task has real logic, propose seams and wait for my OK. No tests for code without real logic.
+- Tests: use the `tdd` skill at the seams agreed in the task doc or the brief I approved. If real logic turns up that neither covers, propose seams and wait for my OK. A few tests that matter; none for code without real logic.
+- Comments only where the code can't explain itself.
 - Run the typecheck, linter and the relevant test files as you go. Run the full test suite once at the end. One heavy step at a time, per the laptop rules in CLAUDE.md.
 - Commit in small logical steps, per the Git rules in CLAUDE.md.
 
@@ -87,4 +90,14 @@ Keep it short:
 7. **Cleaned up:** what you removed, and what's still there.
 8. **Decisions for me**, if any.
 9. **Draft PR:** title and body, written with `${CLAUDE_SKILL_DIR}/../kit-pr/pr-body.md`.
-10. `Next: "open the PR" or /kit-pr when ready.`
+
+## 8. Open the PR
+
+Follow `${CLAUDE_SKILL_DIR}/../kit-pr/SKILL.md` now, without asking again, if **all** of these hold:
+
+- I approved the brief, and didn't say to stop before the PR;
+- tests, lint and typecheck pass, and every criterion is ✅;
+- the review is clean: nothing is open that needs me;
+- the work stayed inside the brief.
+
+Otherwise stop, say which one failed, and end with `Next: "open the PR" or /kit-pr when ready.`
