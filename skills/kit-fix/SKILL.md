@@ -41,7 +41,7 @@ Then wait for my OK, even for a one-line fix.
 
 - Verify as in step 4 of `${CLAUDE_SKILL_DIR}/../kit-build/SKILL.md`: the original symptom is gone, and nothing around it broke.
 - Review with `${CLAUDE_SKILL_DIR}/../kit-build/review.md`, using the start point as the fixed point and the bug description as the spec.
-- Fix obvious findings yourself. Ask me about the rest.
+- Sort the findings as in step 5 of `kit-build`: fix, ask me, or just list.
 - Clean up as in step 6 of `kit-build`.
 
 ## 5. Report

@@ -1,6 +1,6 @@
 ---
 name: kit-pr
-description: "Push the current branch, open its PR, walk me through reviewing it, then follow CI and review comments. Use only when the user names kit-pr or says to open the PR."
+description: "Push the current branch, open its PR, walk me through reviewing it, then follow CI and review comments. Use when the user names kit-pr or says to open the PR, or when work from an approved brief has passed its checks and review."
 argument-hint: "[draft]"
 ---
 
@@ -65,4 +65,4 @@ Before asking me to push: re-verify, get the PR-update review from `${CLAUDE_SKI
 2. CI status.
 3. Open comments and your take on each.
 4. What's waiting on me.
-5. `Next: you review and merge. Then /kit-land.`
+5. `Next: you review and merge. I run /kit-land when I see the merge; if I don't, tell me it's merged.`

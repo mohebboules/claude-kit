@@ -22,7 +22,7 @@ State the task title and its acceptance criteria. If its "Blocked by" names a ta
 
 Read the repo's `CLAUDE.md`, `GLOSSARY.md` and the ADRs for the area you'll touch, then the code.
 
-**New story or feature:** before the brief, run a short pass with the `grilling` skill: one or two rounds, only on decisions the docs and code don't settle. Skip it for a small change, or when a frozen PRD or approved plan already settles them.
+**New story or feature:** before the brief, run a short pass with the `grilling` skill: at most two rounds, only on decisions the docs and code don't settle. This overrides how the skill ends: what's still open goes in the brief as open choices, and my OK on the brief is the confirmation. Skip it for a small change, or when a frozen PRD or approved plan already settles them.
 
 Then post a short brief and **wait for my OK**, even when there is a task doc:
 
@@ -69,7 +69,8 @@ Follow `${CLAUDE_SKILL_DIR}/review.md`, with the start point from step 2 as the 
 Then, one round:
 
 - **Fix yourself:** hard standard violations, clear bugs, security holes, criteria that failed. Commit the fixes and re-verify what they touch.
-- **Ask me:** anything that changes scope, design or a business rule, and judgement calls you'd rather keep.
+- **Ask me:** anything that changes scope, design or a business rule, and any bug or security hole you can't fix.
+- **Just list in the report:** judgement calls you left as they are, with the reason. They don't block the PR.
 
 If the task has a task doc, set its **Status** to `done` and commit that with the work.
 
@@ -98,6 +99,6 @@ Follow `${CLAUDE_SKILL_DIR}/../kit-pr/SKILL.md` now, without asking again, if **
 - I approved the brief, and didn't say to stop before the PR;
 - tests, lint and typecheck pass, or fail only where the base branch already fails (list those), and every criterion is ✅;
 - the review is clean: nothing is open that needs me;
-- the work stayed inside the brief.
+- the work stayed inside the brief, plus any change I approved since.
 
 Otherwise stop, say which one failed, and end with `Next: "open the PR" or /kit-pr when ready.`

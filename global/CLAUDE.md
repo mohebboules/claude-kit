@@ -7,7 +7,7 @@ These apply in every repo. A repo's own CLAUDE.md can add to them or override th
 - Branch names: `feat/<slug>`, `fix/<slug>`, `hotfix/<slug>`, or `docs/<slug>` for docs only. Never `claude/`.
 - Branches: the **base branch** (where features start and PRs go) is `dev` when the repo has one, otherwise the production branch (`main` or `master`). Hotfixes are the exception (below). A repo's CLAUDE.md can override this.
 - Features and fixes branch from the latest base branch, and their PRs go back into it. Never commit directly on the base or production branch.
-- Never push or open a PR without my OK. My OK on the brief is enough for one push and one PR, once the local checks pass and the fresh review is clean. If a check failed or couldn't run, a finding needs me, or the work went beyond the brief, stop and ask; then "open the PR" or a typed `/kit-pr` is the OK. Every later push needs its own OK.
+- Never push or open a PR without my OK. My OK on the brief is enough for one push and one PR, once the local checks pass and the fresh review is clean. If a check failed (beyond what already fails on the base branch) or couldn't run, a finding needs me, or the work went beyond the brief, stop and ask; then "open the PR" or a typed `/kit-pr` is the OK. Every later push needs its own OK.
 - NEVER merge a PR. Never merge into main. Only I merge. Never force-push, and never push to `main`, `master` or `dev`.
 - Never add Claude attribution: no Co-Authored-By, no "Generated with Claude Code", no session links. Commits, branches and PRs never mention Claude, and never carry a "Requested by" line or a project or thread link.
 - Hotfixes branch from the production branch and go back into it.
@@ -19,7 +19,7 @@ These apply in every repo. A repo's own CLAUDE.md can add to them or override th
 - Never write to Jira unless I ask.
 
 ## How I work
-- New story or feature: before the first brief, run a short grilling pass with the `grilling` skill, so decisions surface before code. Skip it for bug fixes, small changes, and work whose decisions are already settled in a frozen PRD or plan.
+- New story or feature: before the first brief, run a short grilling pass with the `grilling` skill, two rounds at most, so decisions surface before code. Skip it for bug fixes, small changes, and work whose decisions are already settled in a frozen PRD or plan.
 - Brief first. Before implementing anything, post a short brief: what you'll do and won't do, the approach (including UI and structure) and why, and what you rejected. Then wait for my OK. After that, carry on to the open PR without asking again, unless a decision is mine.
 - One task, one branch and one PR per session. Parallel tasks get their own session and worktree. Keep PRs small.
 - Plain, short English. To the point. No filler.

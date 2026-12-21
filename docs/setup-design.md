@@ -74,14 +74,14 @@ Later, when needed: `/jira` (tickets from task docs, only when you say), `/relea
 ### 4.1 A normal day
 - **Morning:** the scheduled sweep report is waiting as a markdown file. Read it.
 - **Planning:** a session in the repo → `/kit-shape` with your rough notes → answer the questions → PRD → `/kit-architect` → pick an option → task docs. Close the session.
-- **Building:** a new session per task (Worktree toggle on for parallel tasks) → `/kit-build 01` → read the report and screenshots → "change X", or `/kit-pr`.
-- **Later:** CI fails or a reviewer comments → in the same session, "fix the CI failure". You merge on GitHub → `/kit-land`.
+- **Building:** a new session per task (Worktree toggle on for parallel tasks) → `/kit-build 01` → approve the brief → read the report and the PR walkthrough → "change X", or merge.
+- **Later:** CI fails or a reviewer comments → in the same session, "fix the CI failure". You merge on GitHub → `/kit-land` runs when the session sees the merge, or when you say so.
 - **Interrupted by a bug:** new session → `/kit-fix`. The feature session stays clean.
 
 ### 4.2 Example: auth for a new project
 1. `/kit-shape`: you decide on social login, MFA, session length, recovery. PRD out.
 2. `/kit-architect`: for example NestJS JWT + refresh vs Cognito vs Clerk on cost, lock-in and effort → you pick → ADR → plan review → 4–6 task docs.
-3. Per task, in a new session: `/kit-build 01` → `/kit-pr` → you merge → `/kit-land`.
+3. Per task, in a new session: `/kit-build 01` → you approve the brief → PR opens → you merge → `/kit-land`.
 
 ---
 
