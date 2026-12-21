@@ -8,10 +8,10 @@ These apply in every repo. A repo's own CLAUDE.md can add to them or override th
 - Branches: the **base branch** (where features start and PRs go) is `dev` when the repo has one, otherwise the production branch (`main` or `master`). Hotfixes are the exception (below). A repo's CLAUDE.md can override this.
 - Features and fixes branch from the latest base branch, and their PRs go back into it. Never commit directly on the base or production branch.
 - Never push or open a PR without my OK for that one action. "Open the PR" or a typed `/kit-pr` is that OK, for one push and one PR.
-- NEVER merge a PR. Never merge into main. Only I merge. Never force-push.
+- NEVER merge a PR. Never merge into main. Only I merge. Never force-push, and never push to `main`, `master` or `dev`.
 - Never add Claude attribution: no Co-Authored-By, no "Generated with Claude Code", no session links. Commits, branches and PRs never mention Claude, and never carry a "Requested by" line or a project or thread link.
 - Hotfixes branch from the production branch and go back into it.
-- After pushing a branch from a git worktree, remove that worktree right away (once it is clean and fully pushed), so I can check the branch out in my main checkout.
+- After pushing a branch from a git worktree, remove that worktree right away (once it is clean and fully pushed), so I can check the branch out in my main checkout. If the session runs inside it, `git switch --detach` there instead.
 
 ## Security
 - Never read, print or use secret values (.env files, keys, tokens, passwords). I type secrets myself.
@@ -41,8 +41,8 @@ These apply in every repo. A repo's own CLAUDE.md can add to them or override th
 - Right after opening a PR, walk me through reviewing it. After I merge, tell me which ticket moves to make and how much time to log. The commands `/kit-pr` and `/kit-land` have the steps.
 
 ## My laptop (16 GB, several sessions at once)
-- Run heavy steps (tests, typecheck, lint, build, apps, simulators) one at a time, never in parallel. Cap workers, e.g. `jest --maxWorkers=2`. No parallel subagents that build or test.
-- Before a heavy step, check with `ps` that no other session is running one. If one is, wait.
+- Run heavy steps (tests, typecheck, lint, build, apps, simulators) one at a time, never in parallel. The apps one check needs together (API, web, simulator) count as one step. Cap workers, e.g. `jest --maxWorkers=2`. No parallel subagents that build or test.
+- Before a heavy step, check with `ps` that no other session is running one. If one is, wait; ask me if it's still busy after about 10 minutes. Idle dev servers don't count.
 - Clean up what you created as soon as you don't need it: apps, simulators, containers with their volumes, images and networks, worktrees, temporary branches, test `.env` files, scratch files. Only what you created: never my branches with unmerged work, and data in my local database can stay. Say what you removed.
 
 ## Docs

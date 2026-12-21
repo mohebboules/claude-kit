@@ -33,7 +33,7 @@ Then post a short brief and **wait for my OK**, even when there is a task doc:
 ## 2. Branch
 
 - On the base or production branch (see the Git rules in CLAUDE.md): `git fetch origin`, then `git switch -c feat/<short-slug> origin/<base>`. Never commit on the base or production branch.
-- Already on another branch (a worktree session, or an earlier task): stay on it.
+- Already on another branch: stay only if it belongs to this task and its name follows the Git rules. Otherwise, with a clean tree, `git fetch origin`, then `git switch -c feat/<short-slug> origin/<base>`. Uncommitted changes: ask.
 - Record the start point: `git rev-parse HEAD`. The review diffs against it.
 
 ## 3. Implement
@@ -61,7 +61,7 @@ For each criterion, note pass or fail and the evidence (the command and a short 
 
 ## 5. Review
 
-Follow `${CLAUDE_SKILL_DIR}/review.md`, with the start point from step 2 as the fixed point and the task doc as the spec.
+Follow `${CLAUDE_SKILL_DIR}/review.md`, with the start point from step 2 as the fixed point and the task doc as the spec (or the brief I approved, if there is none).
 
 Then, one round:
 

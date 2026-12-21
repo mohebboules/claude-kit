@@ -13,10 +13,11 @@ Never merge, approve or close a PR. Never push to the base or production branch.
 ## 1. Check
 
 - On the base or production branch: stop.
+- Branch name: it must follow the Git rules in CLAUDE.md. If it doesn't, propose a new name and ask.
 - Uncommitted changes: ask what to do with them.
 - PR target: the base branch, per the Git rules in CLAUDE.md. A `hotfix/` branch targets the production branch. If it's unclear, ask.
-- Commits since the base (`git log --format='%h %an <%ae> %s' <base>..HEAD`, then the full messages): if any isn't authored as me, or carries Claude attribution (`Co-Authored-By: Claude`, "Generated with", session links), stop and tell me.
-- If this branch didn't go through `/kit-build` or `/kit-fix` in this session, say so and ask whether to run `${CLAUDE_SKILL_DIR}/../kit-build/review.md` first. Skip this for a `docs/` branch.
+- Commits since the base (`git log --format='%h %an <%ae> %s' <base>..HEAD`, then the full messages): if any isn't authored as me, or carries Claude attribution (`Co-Authored-By: Claude`, "Generated with", session links), another trailer or a "Requested by" line, stop and tell me.
+- If HEAD has commits no fresh reviewer has seen, run `${CLAUDE_SKILL_DIR}/../kit-build/review.md` now. For docs or a small change since the last review, one fresh sub-agent with all three briefs is enough. Fix clear problems, commit and re-verify. If a finding needs me, ask before pushing.
 - If a PR for this branch is already open: skip to step 5.
 
 ## 2. Write the PR
@@ -32,7 +33,7 @@ Never merge, approve or close a PR. Never push to the base or production branch.
 - Write the body to a temp file, then `gh pr create --base <base> --title "<title>" --body-file <file>`. Add `--draft` if the argument is `draft` (argument: $ARGUMENTS).
 - Cloud session (no `gh pr`): `gh api repos/{owner}/{repo}/pulls -f base=<base> -f head=<branch> -f title="<title>" -F body=@<file>`, plus `-F draft=true` for a draft.
 - Give me the PR URL.
-- **Free the branch:** if you pushed from a worktree, remove it once it's clean and fully pushed (`git worktree remove <path>`, never `--force`). If this session runs inside it, run `git switch --detach` there instead, so I can check the branch out.
+- **Free the branch:** if you pushed from a worktree, remove it once it's clean and fully pushed (`git worktree remove <path>`, never `--force`). That also deletes ignored files, so check `git status --ignored --short` first and ask me if it lists env or data files you didn't create. If this session runs inside it, run `git switch --detach` there instead, so I can check the branch out.
 
 ## 4. Walk me through the review
 
@@ -46,7 +47,7 @@ Then stay available for my questions while I review.
 
 ## 5. Follow CI and reviews
 
-For any fix below: if the worktree is gone, add it again for the branch. If I have the branch checked out, ask me first.
+For any fix below, get back on the branch first: if the worktree is gone, add it again; if HEAD is detached, `git switch <branch>`. If I have the branch checked out elsewhere, ask me first.
 Before asking me to push: re-verify, get the PR-update review from `${CLAUDE_SKILL_DIR}/../kit-build/review.md`, and tell me both results. After the push, free the branch again.
 
 - In the desktop app, hand the PR to the app's PR tools, which watch CI and comments for you. Don't poll yourself. In a Claude Project thread, subscribe to the PR's activity. Elsewhere, run `gh pr checks <number> --watch` once, in the background.

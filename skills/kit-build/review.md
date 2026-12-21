@@ -12,7 +12,7 @@ Each axis runs as a **parallel sub-agent** so they don't pollute each other's co
 
 Sub-agents only read. Put this in every prompt: "Read only. Don't run builds, tests, linters or apps, and don't change files."
 
-**Update to an open PR:** don't run the full review again. Spawn one fresh sub-agent on the new commits only (fixed point: the last pushed commit) with all three briefs from step 4, then aggregate as usual.
+**Update to an open PR:** don't run the full review again. Spawn one fresh sub-agent on the new commits only (fixed point: the last pushed commit) with all three briefs from step 4 and the same spec, then aggregate as usual.
 
 ## Process
 
@@ -28,7 +28,7 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 Look for the originating spec, in this order:
 
-1. The task doc the caller passed.
+1. The task doc or approved brief the caller passed.
 2. A task doc under `docs/plans/<feature>/` matching the branch name or feature, plus its PRD (`docs/prd/`) and ADRs (`docs/adr/`).
 3. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 

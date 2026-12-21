@@ -9,7 +9,7 @@ argument-hint: "[PR number; default: this branch's PR]"
 I've merged a PR. Follow it into production and close the loop.
 **Read-only everywhere outside this repo.** Never re-run, cancel, redeploy, promote or roll back anything, and never change a setting. If something needs action, tell me the exact command and I run it.
 
-PR: $ARGUMENTS (empty means the PR for the current branch)
+PR: $ARGUMENTS (empty means the PR this session opened, else the PR for the current branch; if neither is clear, ask)
 
 ## 1. Confirm the merge
 
@@ -36,9 +36,9 @@ Find how this repo deploys: its `CLAUDE.md`, `.github/workflows/`, `vercel.json`
 
 ## 5. Clean up locally
 
-- Remove a leftover worktree for this branch if it's clean (never `--force`). If this session runs inside it, leave it; the app handles it.
+- Remove a leftover worktree for this branch if it's clean (never `--force`). Check its ignored files first, as in step 3 of `kit-pr`. If this session runs inside it, leave it; the app handles it.
 - In the main checkout, if the working tree is clean and no other session is using it: switch to the base branch, `git pull --ff-only`, then delete the merged branch with `git branch -d <branch>` (never `-D`). If git refuses, tell me why and leave it.
-- Delete anything else this work left behind, per the laptop rules in CLAUDE.md: containers, volumes, images, networks, simulators, test `.env` files, scratch files.
+- Delete what this session created, or what the build report lists as still there: containers, volumes, images, networks, simulators, test `.env` files, scratch files. Anything else that looks left over: list it and ask.
 
 ## 6. Report
 

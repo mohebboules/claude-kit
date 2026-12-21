@@ -16,7 +16,7 @@ If the first word is `hotfix`, this is a **hotfix**: a production bug that goes 
 ## 1. Branch
 
 - **Hotfix:** `git fetch origin`, then `git switch -c hotfix/<short-slug> origin/<production>`. Always from the latest production branch, even if you're on another branch. If there are uncommitted changes, stop and ask.
-- **Normal fix:** on the base or production branch, `git fetch origin`, then `git switch -c fix/<short-slug> origin/<base>`. On another branch, stay on it.
+- **Normal fix:** on the base or production branch, `git fetch origin`, then `git switch -c fix/<short-slug> origin/<base>`. On another branch, stay only if it belongs to this bug and its name follows the Git rules. Otherwise, with a clean tree, create the `fix/` branch the same way. Uncommitted changes: ask.
 - Record the start point: `git rev-parse HEAD`.
 
 ## 2. Diagnose
