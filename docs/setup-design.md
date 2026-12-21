@@ -35,7 +35,7 @@ Docs were checked on 14 Dec 2026. Links are at the end. Items marked *(unverifie
 
 | Place | Contents | Shared with |
 |---|---|---|
-| `~/.claude/CLAUDE.md` | Your personal rules: git, secrets, prod, style, tests, docs (draft in Appendix A) | Only you; every local session |
+| `~/.claude/CLAUDE.md` | Your personal rules: git, secrets, prod, style, tests, docs (live version: `global/CLAUDE.md`) | Only you; every local session |
 | `~/.claude/settings.json` | `attribution: false`, deny/ask rules, default mode | Only you |
 | `claude-kit` repo (private, GitHub) | Your 7 commands, Matt's copied skills, the source copy of CLAUDE.md, the settings snippet, and `install.sh` (links skills into `~/.claude/skills/`) | You, your other accounts, friends you invite |
 | Repo `CLAUDE.md` | Stack, commands, architecture, repo-specific rules | Your team, through git |
@@ -55,16 +55,16 @@ Docs were checked on 14 Dec 2026. Links are at the end. Items marked *(unverifie
 
 You use **only your own 7 commands**. Each one runs the right Matt skills inside, plus your steps. It stops whenever a decision is yours, and ends with one line: "Next: `/x` when ready." Everything else is plain chat. Claude loads knowledge skills on its own.
 
-All 7 are **manual only** (`disable-model-invocation: true`): Claude never starts a stage by itself, and they cost no context until called.
+**Who starts them** (changed 21 Dec): Claude can start `/kit-build`, `/kit-fix`, `/kit-pr` and `/kit-land` when you name them, so "use kit-pr" also works in Project threads. Their short descriptions load in every session. `/kit-pr` still pushes only after you type it or write "open the PR". The others stay **manual only** (`disable-model-invocation: true`) and cost no context until called.
 
 | Command | When | What it does inside | Stops for you |
 |---|---|---|---|
 | `/kit-shape` | New idea | Organizes and critiques your notes (incl. "don't build it") → grills you on business choices only (Matt `grilling` + `domain-modeling`) → one-page PRD (`shape/prd.md`, max 7 user stories, no technical choices) → frozen. Branch `docs/<feature>`. Personal: `docs/prd/` committed. Work: PRD file handed to you for Drive | Every business choice; PRD sign-off |
 | `/kit-architect` | PRD frozen | Reads code and ADRs → 2–3 options (effort, running cost, lock-in, security, fit) + my pick → you choose → `grilling` on remaining technical decisions → ADRs (`docs/adr/`) → draft tasks with test seams → fresh reviewer subagent; Claude fixes what it agrees with → you approve → task docs in `docs/plans/<feature>/` (README + one file per task: criteria, seams, verify-by) → commit on `docs/<feature>` | Option choice; money decisions; reviewer points it can't settle; plan approval |
-| `/kit-build <task>` | Starting a task | Task = number (`docs/plans/*/NN-*.md`), path or description → feature branch if on `main` → implement (tests via `tdd` only at agreed seams) → local commits, no attribution → verify each acceptance criterion locally (curl / browser pane or Playwright / iOS simulator; 1–3 screenshots) → review: 3 parallel subagents (Standards incl. your CLAUDE.md rules, Spec, Risk = bugs + security) → fixes obvious issues → report | Unagreed seams; decisions found during build or review; final report |
-| `/kit-pr` | You're happy with the report | Checks branch, base and commits (no attribution) → PR body (Matt `pr` template, or the repo's own template) with evidence → push once + `gh pr create` (`/kit-pr draft` for a draft) → desktop app watches CI and comments → fixes CI failures and obvious comments locally | Every later push; comments it doesn't agree with; never replies on GitHub |
-| `/kit-land` | After **you** merge | Confirms the merge → follows the deploy read-only (GitHub Actions, Vercel; says so when there is no auto deploy) → `GET`-only health check (URL from the repo's CLAUDE.md) → saves non-obvious learnings to auto memory, proposes rules for CLAUDE.md → switches to base, pulls, `git branch -d` → names the next unblocked task | Any failure: evidence + the exact command for you to run; never acts on prod |
-| `/kit-fix` | Bug; `/kit-fix hotfix <bug>` for prod | Branch (`fix/` or, for hotfix, `hotfix/` from latest `origin/main`) → diagnose locally with `diagnosing-bugs` (prod/staging read-only) → root cause + proposed fix → smallest fix, regression test only at a correct seam → verify and review as in `/kit-build` → report | Root cause before fixing (skipped for obvious one-liners); final report |
+| `/kit-build <task>` | Starting a task | Task = number (`docs/plans/*/NN-*.md`), path or description → brief, wait for your OK → feature branch if on `main` → implement (tests via `tdd` only at agreed seams) → local commits, no attribution → verify each acceptance criterion locally (endpoints on the running app / Playwright / iOS Simulator; 1–3 screenshots) → review: 3 parallel subagents (Standards incl. your CLAUDE.md rules, Spec, Risk = bugs + security) → fixes obvious issues → cleanup → report with a draft PR | The brief; unagreed seams; decisions found during build or review; final report |
+| `/kit-pr` | You're happy with the report | Checks branch, base and commits (no attribution) → PR body (Matt `pr` template, or the repo's own template) with evidence → push once + `gh pr create` (`/kit-pr draft` for a draft) → frees the worktree → walks you through the review → desktop app watches CI and comments → fixes CI failures and obvious comments locally | Every later push; comments it doesn't agree with; never replies on GitHub |
+| `/kit-land` | After **you** merge | Confirms the merge → follows the deploy read-only (GitHub Actions, Vercel; says so when there is no auto deploy) → `GET`-only health check (URL from the repo's CLAUDE.md) → saves non-obvious learnings to auto memory, proposes rules for CLAUDE.md → switches to base, pulls, `git branch -d`, deletes leftovers → lists ticket moves and time to log → names the next unblocked task | Any failure: evidence + the exact command for you to run; never acts on prod |
+| `/kit-fix` | Bug; `/kit-fix hotfix <bug>` for prod | Branch (`fix/` or, for hotfix, `hotfix/` from latest `origin/main`) → diagnose locally with `diagnosing-bugs` (prod/staging read-only) → root cause + proposed fix → smallest fix, regression test only at a correct seam → verify and review as in `/kit-build` → report | Root cause before fixing; final report |
 | `/kit-incident` | Something wrong in prod | **Deferred (14 Dec)** until read-only credentials exist (step 12): an investigation would otherwise run on your admin logins. Until then: a plain session, "investigate, read only", plus `diagnosing-bugs` | — |
 
 Use Matt's skills directly only for these: `/kit-research` (spike, findings in markdown) and `/kit-handoff` (session too long → fresh session).
@@ -337,7 +337,7 @@ Each step is one change, done only after your OK.
 
 ---
 
-## Appendix A — draft global `~/.claude/CLAUDE.md`
+## Appendix A — first draft of the global rules (live version: `global/CLAUDE.md`)
 
 ```markdown
 # Moheb — global rules

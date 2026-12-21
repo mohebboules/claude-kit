@@ -1,8 +1,7 @@
 ---
 name: kit-build
-description: Build one task end to end: implement, commit locally, verify, review, report.
+description: "Build one task end to end: brief, implement, commit locally, verify, review, report. Use only when the user names kit-build."
 argument-hint: "<task number, task doc path, or short description>"
-disable-model-invocation: true
 ---
 
 # /kit-build
@@ -10,18 +9,26 @@ disable-model-invocation: true
 Build one task, then stop with a report. Never push, open a PR or merge.
 Stop and ask me the moment a decision is mine (scope, design, a business rule). Don't guess.
 
-## 1. Load the task
+## 1. Load the task and brief me
 
 The task is: $ARGUMENTS
 
 - A number like `01`: find `docs/plans/*/01-*.md` in this repo only. If more than one feature matches, ask which. If none, ask.
 - A path: read that file.
-- A description with no task doc: write its acceptance criteria in one short message and wait for my OK before coding.
+- A description with no task doc: write its acceptance criteria yourself, as part of the brief below.
 - Nothing given: ask.
 
 State the task title and its acceptance criteria. If its "Blocked by" names a task that isn't built yet, stop and say so.
 
-Read the repo's `CLAUDE.md`, `GLOSSARY.md` and the ADRs for the area you'll touch.
+Read the repo's `CLAUDE.md`, `GLOSSARY.md` and the ADRs for the area you'll touch, then the code.
+
+Then post a short brief and **wait for my OK**, even when there is a task doc:
+
+- what you'll build, and what you won't;
+- the approach and why: UI and UX choices, structure, main files;
+- the alternatives you rejected;
+- open choices, each with your pick;
+- how you'll verify it.
 
 ## 2. Branch
 
@@ -33,16 +40,17 @@ Read the repo's `CLAUDE.md`, `GLOSSARY.md` and the ADRs for the area you'll touc
 
 - Follow the task doc and the existing architecture. Smallest change that meets the criteria.
 - Tests: use the `tdd` skill at the seams the task doc agreed. If it names none and the task has real logic, propose seams and wait for my OK. No tests for code without real logic.
-- Run the typecheck, linter and the relevant test files as you go. Run the full test suite once at the end.
-- Commit in small logical steps with my git identity. Conventional messages (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`). No attribution.
+- Run the typecheck, linter and the relevant test files as you go. Run the full test suite once at the end. One heavy step at a time, per the laptop rules in CLAUDE.md.
+- Commit in small logical steps, per the Git rules in CLAUDE.md.
 
 ## 4. Verify
 
-Check every acceptance criterion by running the real thing, locally only:
+Check every acceptance criterion by running the real thing, locally only. Cover the happy path, the limits and the error cases. Passing tests alone don't count.
 
-- **Backend:** start the app and call the endpoints (curl). Check the response and the data it wrote.
-- **Web:** start the dev server and check it in the browser pane, or with the repo's Playwright tests if it has them.
-- **Mobile:** run it on the iOS simulator. Android only if I ask.
+- **Backend:** start the app against a local database and call every changed endpoint. Check the response and the data it wrote.
+- **Web:** start the dev server and drive the changed pages with Playwright.
+- **Mobile:** run the app on the iOS Simulator and use the changed screens. Android only if I ask.
+- **Nothing to run** (docs, config): say so, and check it the closest way you can.
 - 1–3 screenshots, only for UI.
 
 Never use staging or production. If it needs a secret or env value that isn't set, stop and ask me to set it.
@@ -62,12 +70,21 @@ Then, one round:
 
 If the task has a task doc, set its **Status** to `done` and commit that with the work.
 
-## 6. Report
+## 6. Clean up
+
+Stop and delete what you started and no longer need, per the laptop rules in CLAUDE.md. Keep the branch and its worktree: `/kit-pr` pushes from there.
+
+## 7. Report
 
 Keep it short:
 
 1. **Task:** title, branch, commits (`git log --oneline <start>..HEAD`).
-2. **Criteria:** each one ✅ or ❌, with its evidence.
-3. **Review:** what you fixed, then the open findings that need me.
-4. **Decisions for me**, if any.
-5. `Next: /kit-pr when ready.`
+2. **What changed and why**, with the files touched.
+3. **Criteria:** each one ✅, ❌ or not verified, with its evidence.
+4. **Ran:** the exact tests, lint and local checks, with results. Then what you couldn't check, and why.
+5. **Spec:** gaps or deviations, or "none".
+6. **Review:** what you fixed, then the open findings that need me.
+7. **Cleaned up:** what you removed, and what's still there.
+8. **Decisions for me**, if any.
+9. **Draft PR:** title and body, written with `${CLAUDE_SKILL_DIR}/../kit-pr/pr-body.md`.
+10. `Next: "open the PR" or /kit-pr when ready.`

@@ -1,6 +1,6 @@
 # Review
 
-Adapted from Matt Pocock's `code-review` skill (MIT, see `licenses/`). Used by `/kit-build` and `/kit-fix`.
+Adapted from Matt Pocock's `code-review` skill (MIT, see `licenses/`). Used by `/kit-build`, `/kit-fix` and `/kit-pr`.
 
 Three-axis review of the diff between `HEAD` and a fixed point:
 
@@ -9,6 +9,10 @@ Three-axis review of the diff between `HEAD` and a fixed point:
 - **Risk**: bugs and security holes the other two axes don't look for.
 
 Each axis runs as a **parallel sub-agent** so they don't pollute each other's context, then the findings are put side by side.
+
+Sub-agents only read. Put this in every prompt: "Read only. Don't run builds, tests, linters or apps, and don't change files."
+
+**Update to an open PR:** don't run the full review again. Spawn one fresh sub-agent on the new commits only (fixed point: the last pushed commit) with all three briefs from step 4, then aggregate as usual.
 
 ## Process
 

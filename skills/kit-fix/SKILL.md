@@ -1,8 +1,7 @@
 ---
 name: kit-fix
-description: Fix one bug: diagnose, agree the root cause, fix, verify, review, report. Use `/kit-fix hotfix <bug>` for production.
+description: "Fix one bug: diagnose, agree the root cause, fix, verify, review, report. `/kit-fix hotfix <bug>` for production. Use only when the user names kit-fix."
 argument-hint: "[hotfix] <bug description, error, or issue link>"
-disable-model-invocation: true
 ---
 
 # /kit-fix
@@ -27,26 +26,31 @@ Use the `diagnosing-bugs` skill. Reproduce locally. Production and staging are r
 When you've found the root cause, tell me:
 
 - the root cause, in one or two sentences, with the evidence;
-- the fix you propose, and what else it touches.
+- the fix you propose, what else it touches, and what you rejected;
+- how you'll verify it.
 
-Then wait for my OK. If the cause is obvious and the fix is a one-liner, say so and go ahead.
+Then wait for my OK, even for a one-line fix.
 
 ## 3. Fix
 
 - Smallest change that fixes the root cause. No refactors or unrelated cleanup, especially in a hotfix.
 - Regression test only where `diagnosing-bugs` finds a correct seam.
-- Commit with a `fix:` message that states the root cause. My git identity, no attribution.
+- Commit with a `fix:` message that states the root cause, per the Git rules in CLAUDE.md.
 
 ## 4. Verify and review
 
 - Verify as in step 4 of `${CLAUDE_SKILL_DIR}/../kit-build/SKILL.md`: the original symptom is gone, and nothing around it broke.
 - Review with `${CLAUDE_SKILL_DIR}/../kit-build/review.md`, using the start point as the fixed point and the bug description as the spec.
 - Fix obvious findings yourself. Ask me about the rest.
+- Clean up as in step 6 of `kit-build`.
 
 ## 5. Report
 
-1. **Bug:** the symptom, root cause and fix. Branch and commits.
+1. **Bug:** the symptom, root cause and fix. Branch, commits and files touched.
 2. **Evidence:** red before the fix, green after.
-3. **Review:** what you fixed, and the open findings.
-4. **Hotfix only:** if the repo has another long-lived branch (like `develop`), say it needs this fix too once it's merged.
-5. `Next: /kit-pr when ready.`
+3. **Ran:** the exact tests, lint and local checks, with results. Then what you couldn't check, and why.
+4. **Review:** what you fixed, and the open findings.
+5. **Cleaned up:** what you removed, and what's still there.
+6. **Draft PR:** title and body, written with `${CLAUDE_SKILL_DIR}/../kit-pr/pr-body.md`.
+7. **Hotfix only:** if the repo has another long-lived branch (like `develop`), say it needs this fix too once it's merged.
+8. `Next: "open the PR" or /kit-pr when ready.`

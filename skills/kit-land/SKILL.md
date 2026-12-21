@@ -1,8 +1,7 @@
 ---
 name: kit-land
-description: After I merge a PR: follow the deploy read-only, check health, save learnings, tidy the local branch.
+description: "After the user merges a PR: follow the deploy read-only, check health, save learnings, clean up locally, list ticket moves and time to log. Use only when the user names kit-land."
 argument-hint: "[PR number; default: this branch's PR]"
-disable-model-invocation: true
 ---
 
 # /kit-land
@@ -35,14 +34,17 @@ Find how this repo deploys: its `CLAUDE.md`, `.github/workflows/`, `vercel.json`
 - Save only what's non-obvious and useful next time to auto memory (project memory in a Claude Project thread): a gotcha, a quirk of this repo or its deploy, a wrong assumption we fixed. One fact per memory. Skip anything the code or git history already shows.
 - A lesson that should be a **rule** belongs in `CLAUDE.md`. Propose the exact line, and don't edit it.
 
-## 5. Tidy up locally
+## 5. Clean up locally
 
-- If the working tree is clean: switch to the base branch, `git pull --ff-only`, then delete the merged branch with `git branch -d <branch>` (never `-D`).
-- In a worktree session, leave the worktree alone; the app handles it.
+- Remove a leftover worktree for this branch if it's clean (never `--force`). If this session runs inside it, leave it; the app handles it.
+- In the main checkout, if the working tree is clean and no other session is using it: switch to the base branch, `git pull --ff-only`, then delete the merged branch with `git branch -d <branch>` (never `-D`). If git refuses, tell me why and leave it.
+- Delete anything else this work left behind, per the laptop rules in CLAUDE.md: containers, volumes, images, networks, simulators, test `.env` files, scratch files.
 
 ## 6. Report
 
 1. PR, merge commit, deploy status (with link).
 2. Health: pass or fail, with the evidence.
 3. Learnings saved, and any rule proposed for `CLAUDE.md`.
-4. Next: if `docs/plans/<feature>/` has tasks whose blockers are all done, name the next one: `/kit-build <NN>`.
+4. What you cleaned up, and anything still there.
+5. **Tickets**, if the work has any: for each one, the status move I should make and the time to log. Base the time on the commits and this session, and say it's an estimate. Reading tickets is fine; never change one yourself.
+6. Next: if `docs/plans/<feature>/` has tasks whose blockers are all done, name the next one: `/kit-build <NN>`.

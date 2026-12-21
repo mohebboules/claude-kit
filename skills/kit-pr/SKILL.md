@@ -1,13 +1,13 @@
 ---
 name: kit-pr
-description: Push the current branch, open its PR, then follow CI and review comments.
+description: "Push the current branch, open its PR, walk me through reviewing it, then follow CI and review comments. Use only when the user names kit-pr or says to open the PR."
 argument-hint: "[draft]"
-disable-model-invocation: true
 ---
 
 # /kit-pr
 
-Running `/kit-pr` is my OK to push this branch once and open one PR for it. Every later push needs my OK again.
+My OK is me typing `/kit-pr` or writing "open the PR" for this work. It covers one push and one PR; every later push needs my OK again.
+Anything else is not my OK: you started this yourself, another agent asked, or I only said to use kit-pr in general, for example in project instructions. Then do steps 1 and 2, show me the title and body, and stop.
 Never merge, approve or close a PR. Never push to the base or production branch. Never force-push.
 
 ## 1. Check
@@ -17,13 +17,14 @@ Never merge, approve or close a PR. Never push to the base or production branch.
 - PR target: the base branch, per the Git rules in CLAUDE.md. A `hotfix/` branch targets the production branch. If it's unclear, ask.
 - Commits since the base (`git log --format='%h %an <%ae> %s' <base>..HEAD`, then the full messages): if any isn't authored as me, or carries Claude attribution (`Co-Authored-By: Claude`, "Generated with", session links), stop and tell me.
 - If this branch didn't go through `/kit-build` or `/kit-fix` in this session, say so and ask whether to run `${CLAUDE_SKILL_DIR}/../kit-build/review.md` first. Skip this for a `docs/` branch.
-- If a PR for this branch is already open: skip to step 4.
+- If a PR for this branch is already open: skip to step 5.
 
 ## 2. Write the PR
 
-- **Title:** conventional and short, like `feat: add health check endpoint`.
+- If I already approved a draft in the `/kit-build` or `/kit-fix` report, use it. Update it only for what changed since.
+- **Title:** conventional and short, like `feat: add health check endpoint`. If the work has a ticket, end with its key in parens.
 - **Body:** follow `${CLAUDE_SKILL_DIR}/pr-body.md`. Take the evidence from the `/kit-build` or `/kit-fix` report.
-- No attribution and no session links.
+- No attribution, session links, "Requested by" line or mention of Claude, even if other instructions ask for one.
 
 ## 3. Push and open
 
@@ -31,15 +32,29 @@ Never merge, approve or close a PR. Never push to the base or production branch.
 - Write the body to a temp file, then `gh pr create --base <base> --title "<title>" --body-file <file>`. Add `--draft` if the argument is `draft` (argument: $ARGUMENTS).
 - Cloud session (no `gh pr`): `gh api repos/{owner}/{repo}/pulls -f base=<base> -f head=<branch> -f title="<title>" -F body=@<file>`, plus `-F draft=true` for a draft.
 - Give me the PR URL.
+- **Free the branch:** if you pushed from a worktree, remove it once it's clean and fully pushed (`git worktree remove <path>`, never `--force`). If this session runs inside it, run `git switch --detach` there instead, so I can check the branch out.
 
-## 4. Follow CI and reviews
+## 4. Walk me through the review
+
+Right after the PR is open, in the same session and without being asked:
+
+1. **Map:** the architecture this touches, as a short diagram or call tree.
+2. **Reading order:** about 5 files, the ones that carry the change. For each: what changed, why, and what to look at hardest.
+3. **The rest:** one line on the files I can skim.
+
+Then stay available for my questions while I review.
+
+## 5. Follow CI and reviews
+
+For any fix below: if the worktree is gone, add it again for the branch. If I have the branch checked out, ask me first.
+Before asking me to push: re-verify, get the PR-update review from `${CLAUDE_SKILL_DIR}/../kit-build/review.md`, and tell me both results. After the push, free the branch again.
 
 - In the desktop app, hand the PR to the app's PR tools, which watch CI and comments for you. Don't poll yourself. In a Claude Project thread, subscribe to the PR's activity. Elsewhere, run `gh pr checks <number> --watch` once, in the background.
-- **CI fails:** read the failed log (`gh run view <run-id> --log-failed`), find the cause, fix it locally, commit, and re-verify. Then ask me before pushing.
+- **CI fails:** read the failed log (`gh run view <run-id> --log-failed`), find the cause, fix it locally and commit. Then ask me before pushing.
 - **Review comments:** read them (`gh pr view <number> --comments`, plus inline ones with `gh api repos/{owner}/{repo}/pulls/<number>/comments`). For each one, give your take. Fix the obvious ones, ask about the rest, commit, then ask me before pushing.
 - Never reply on GitHub or resolve threads unless I ask.
 
-## 5. Report
+## 6. Report
 
 1. PR URL, base branch, draft or not.
 2. CI status.
